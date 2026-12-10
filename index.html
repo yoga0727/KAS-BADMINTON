@@ -9,13 +9,13 @@
       --bg: #0f172a;
       --surface: #1e293b;
       --surface-2: #273549;
+      --surface-3: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
       --accent: #10b981;
       --accent-hover: #059669;
       --danger: #ef4444;
-      --warning: #f59e0b;
       --info: #38bdf8;
       --radius: 14px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
@@ -25,13 +25,13 @@
       --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
       --accent: #059669;
       --accent-hover: #047857;
       --danger: #dc2626;
-      --warning: #d97706;
       --info: #0284c7;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
@@ -91,7 +91,7 @@
       flex-wrap: wrap;
     }
 
-    button, input, select {
+    button, input, select, textarea {
       font-size: 0.92rem;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -127,8 +127,14 @@
 
     button.danger {
       background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(239, 68, 68, 0.35);
       color: var(--danger);
+    }
+
+    button.mini-btn {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
     }
 
     button.icon-btn {
@@ -212,7 +218,7 @@
 
     .controls-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
       align-items: center;
     }
@@ -228,16 +234,28 @@
       color: var(--muted);
     }
 
+    .box-stepper-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      height: 40px;
+    }
+
     .checkbox-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       cursor: pointer;
       user-select: none;
+      height: 40px;
     }
 
     .checkbox-row input[type="checkbox"] {
@@ -245,6 +263,7 @@
       height: 18px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .player-list {
@@ -259,9 +278,9 @@
       border-radius: 12px;
       padding: 10px 12px;
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: 1fr auto auto auto;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .player-meta {
@@ -270,7 +289,7 @@
 
     .player-name {
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -285,14 +304,14 @@
     .stepper {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .stepper-count {
-      min-width: 28px;
+      min-width: 24px;
       text-align: center;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .paid-toggle {
@@ -300,24 +319,24 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
     }
 
     .paid-toggle input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
-    .extra-list, .history-list, .ledger-list {
+    .extra-list, .history-list, .ledger-groups {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .extra-row, .ledger-row, .history-item {
+    .extra-row, .ledger-row {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -327,6 +346,85 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    details.session-dropdown {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    details.session-dropdown > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    details.session-dropdown > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .dropdown-chevron {
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .session-attendees {
+      padding: 0 14px 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+    }
+
+    .attendee-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .date-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .date-group-header {
+      background: var(--surface-3);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .date-group-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .date-group-body .ledger-row {
+      background: var(--surface);
     }
 
     .footer-save-bar {
@@ -342,17 +440,17 @@
     .badge {
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
 
     .badge-in {
-      background: rgba(16, 185, 129, 0.15);
+      background: rgba(16, 185, 129, 0.16);
       color: var(--accent);
     }
 
     .badge-out {
-      background: rgba(239, 68, 68, 0.15);
+      background: rgba(239, 68, 68, 0.16);
       color: var(--danger);
     }
 
@@ -472,8 +570,12 @@
           <input type="date" id="sessionDate" />
         </div>
         <div class="field">
-          <label for="boxCountInput">Beli Box Kok (Box)</label>
-          <input type="number" id="boxCountInput" min="0" step="1" value="1" />
+          <label>Beli Box Kok</label>
+          <div class="box-stepper-box">
+            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(-1)" title="Kurangi box">−</button>
+            <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
+            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(1)" title="Tambah box">+</button>
+          </div>
         </div>
         <div class="field">
           <label>Jatah Kas Kantor</label>
@@ -507,7 +609,7 @@
       </div>
 
       <div class="card" style="background: var(--surface-2); padding: 14px; margin-top: 6px;">
-        <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan (Paling Baru di Bawah)</div>
+        <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan (Klik untuk Lihat Siapa Aja yang Main)</div>
         <div class="history-list" id="historyList"></div>
       </div>
     </main>
@@ -515,10 +617,11 @@
     <!-- TAB 2: KAS BADMINTON -->
     <section id="tab-kas" class="card hidden">
       <div class="card-header">
-        <div class="card-title">Buku Kas Badminton</div>
+        <div class="card-title">Buku Kas Badminton (Terpisah per Tanggal)</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 160px;" />
-          <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 130px;" />
+          <input type="date" id="manualLedgerDate" />
+          <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 150px;" />
+          <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 120px;" />
           <select id="manualLedgerType">
             <option value="in">Pemasukan</option>
             <option value="out">Pengeluaran</option>
@@ -526,7 +629,7 @@
           <button id="addManualLedgerBtn" class="primary">+ Catat</button>
         </div>
       </div>
-      <div class="ledger-list" id="ledgerList"></div>
+      <div class="ledger-groups" id="ledgerList"></div>
     </section>
 
     <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
@@ -567,7 +670,7 @@
         <button id="closeAccountBtn" class="icon-btn">✕</button>
       </div>
       <p style="font-size: 0.84rem; color: var(--muted); line-height: 1.45;">
-        Data selalu tersimpan otomatis di browser ini. Jika ingin sinkronisasi akun lintas perangkat, isi email profil akun atau konfigurasi Firebase kamu di bawah lalu simpan.
+        Data selalu tersimpan otomatis di browser ini. Jika ingin mencatat profil akun atau konfigurasi Firebase, isi di bawah lalu simpan.
       </p>
       <div class="field">
         <label for="accountEmailInput">Nama / Email Akun</label>
@@ -575,7 +678,7 @@
       </div>
       <div class="field">
         <label for="firebaseConfigInput">Firebase Config JSON (Opsional)</label>
-        <textarea id="firebaseConfigInput" rows="4" style="width: 100%; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 10px; font-size: 0.82rem;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+        <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button id="clearAccountBtn" class="danger">Reset Akun</button>
@@ -587,7 +690,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v1";
+    const STORAGE_KEY = "badminton_kas_kok_pro_v2";
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
       "Yadi", "Padlan", "Fredi", "Nabil", "Asep dikdik",
@@ -673,6 +776,7 @@
       document.getElementById("statPatunganSesi").textContent = formatIDR(totalPatungan);
       document.getElementById("statKeluarSesi").textContent = formatIDR(totalKeluarSesi);
 
+      document.getElementById("boxCountDisplay").textContent = `${Number(state.session.boxesBought || 0)} Box`;
       document.getElementById("officeFundLabel").textContent =
         `Masukkan Kas Kantor (${formatIDR(state.settings.officeFundAmount)})`;
 
@@ -694,14 +798,15 @@
             <div class="player-sub">${formatIDR(subtotal)}</div>
           </div>
           <div class="stepper">
-            <button class="icon-btn" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
+            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
             <span class="stepper-count">${p.cocks}</span>
-            <button class="icon-btn" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
+            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
           </div>
           <label class="paid-toggle" title="Tandai lunas">
             <input type="checkbox" ${p.paid ? "checked" : ""} onchange="togglePaid('${p.id}', this.checked)" />
             <span>Lunas</span>
           </label>
+          <button class="danger mini-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">Hapus</button>
         `;
         container.appendChild(row);
       });
@@ -719,7 +824,7 @@
         div.className = "extra-row";
         div.innerHTML = `
           <span><strong>${escapeHtml(ex.desc)}</strong> • ${formatIDR(ex.amount)}</span>
-          <button class="danger" onclick="removeExtra(${idx})">Hapus</button>
+          <button class="danger mini-btn" onclick="removeExtra(${idx})">Hapus</button>
         `;
         list.appendChild(div);
       });
@@ -733,43 +838,92 @@
         return;
       }
       state.sessionsHistory.forEach((h) => {
-        const div = document.createElement("div");
-        div.className = "history-item";
-        div.innerHTML = `
-          <div>
-            <strong>${escapeHtml(h.date)}</strong> • ${h.totalCocks} kok • Patungan ${formatIDR(h.patungan)}
-            ${h.officeFund ? ` + Kas Kantor ${formatIDR(h.officeFund)}` : ""}
+        const attendees = Array.isArray(h.attendees) ? h.attendees : [];
+        const details = document.createElement("details");
+        details.className = "session-dropdown";
+
+        const attendeeChipsHtml = attendees.length
+          ? attendees.map((a) => `
+              <div class="attendee-chip">
+                <span><strong>${escapeHtml(a.name)}</strong> (${a.cocks} kok • ${formatIDR(a.amount)})</span>
+                <span class="badge ${a.paid ? "badge-in" : "badge-out"}">${a.paid ? "Lunas" : "Belum"}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size: 0.8rem; color: var(--muted);">Tidak ada pemain dengan kok terpakai di sesi ini.</div>`;
+
+        details.innerHTML = `
+          <summary>
+            <span>
+              <strong>${escapeHtml(h.date)}</strong> • ${attendees.length} orang main • ${h.totalCocks} kok • Patungan ${formatIDR(h.patungan)}
+              ${h.officeFund ? ` + Kas Kantor ${formatIDR(h.officeFund)}` : ""}
+            </span>
+            <span class="dropdown-chevron">▼ Detail Nama (${attendees.length})</span>
+          </summary>
+          <div class="session-attendees">
+            ${attendeeChipsHtml}
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Total Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
           </div>
-          <div style="font-size: 0.85rem; color: var(--muted);">Keluar: ${formatIDR(h.totalOut)}</div>
         `;
-        list.appendChild(div);
+        list.appendChild(details);
       });
     }
 
     function renderLedger() {
-      const list = document.getElementById("ledgerList");
-      list.innerHTML = "";
+      const container = document.getElementById("ledgerList");
+      container.innerHTML = "";
       if (!state.ledger.length) {
-        list.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
+        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
         return;
       }
-      let running = 0;
+
+      const grouped = new Map();
       state.ledger.forEach((item, idx) => {
-        running = item.type === "in" ? running + Number(item.amount) : running - Number(item.amount);
-        const row = document.createElement("div");
-        row.className = "ledger-row";
-        row.innerHTML = `
-          <div>
-            <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
-            <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
-            <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">${escapeHtml(item.date)} • Saldo: ${formatIDR(running)}</div>
+        const key = item.date || todayISO();
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push({ ...item, _idx: idx });
+      });
+
+      let running = 0;
+      grouped.forEach((items, dateKey) => {
+        let dayIn = 0;
+        let dayOut = 0;
+
+        const rowsHtml = items.map((item) => {
+          const amt = Number(item.amount || 0);
+          if (item.type === "in") {
+            running += amt;
+            dayIn += amt;
+          } else {
+            running -= amt;
+            dayOut += amt;
+          }
+          return `
+            <div class="ledger-row">
+              <div>
+                <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
+                <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
+                <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(running)}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
+                <button class="danger mini-btn" onclick="deleteLedger(${item._idx})">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const groupEl = document.createElement("div");
+        groupEl.className = "date-group";
+        groupEl.innerHTML = `
+          <div class="date-group-header">
+            <span>📅 Tanggal: ${escapeHtml(dateKey)}</span>
+            <span style="font-size: 0.82rem; font-weight: 600;">
+              Masuk: ${formatIDR(dayIn)} • Keluar: ${formatIDR(dayOut)}
+            </span>
           </div>
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <strong>${item.type === "in" ? "+" : "-"}${formatIDR(item.amount)}</strong>
-            <button class="danger" onclick="deleteLedger(${idx})">✕</button>
-          </div>
+          <div class="date-group-body">${rowsHtml}</div>
         `;
-        list.appendChild(row);
+        container.appendChild(groupEl);
       });
     }
 
@@ -781,7 +935,7 @@
         row.className = "extra-row";
         row.innerHTML = `
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
-          <button class="danger" onclick="deletePlayer('${p.id}')">Hapus</button>
+          <button class="danger mini-btn" onclick="deletePlayer('${p.id}')">Hapus</button>
         `;
         list.appendChild(row);
       });
@@ -801,7 +955,9 @@
     function renderAll() {
       document.documentElement.setAttribute("data-theme", state.theme || "dark");
       document.getElementById("sessionDate").value = state.session.date || todayISO();
-      document.getElementById("boxCountInput").value = state.session.boxesBought ?? 1;
+      if (!document.getElementById("manualLedgerDate").value) {
+        document.getElementById("manualLedgerDate").value = state.session.date || todayISO();
+      }
       document.getElementById("officeFundCheckbox").checked = Boolean(state.session.includeOfficeFund);
 
       document.getElementById("pricePerCockInput").value = state.settings.pricePerCock;
@@ -830,6 +986,11 @@
       saveState();
     };
 
+    window.changeBoxes = function (delta) {
+      state.session.boxesBought = Math.max(0, Number(state.session.boxesBought || 0) + delta);
+      saveState();
+    };
+
     window.togglePaid = function (id, checked) {
       const p = state.players.find((item) => item.id === id);
       if (!p) return;
@@ -850,6 +1011,7 @@
     window.deletePlayer = function (id) {
       state.players = state.players.filter((p) => p.id !== id);
       saveState();
+      showToast("Nama dihapus");
     };
 
     function addPlayerByName(rawName) {
@@ -883,11 +1045,7 @@
 
     document.getElementById("sessionDate").addEventListener("change", (e) => {
       state.session.date = e.target.value || todayISO();
-      saveState();
-    });
-
-    document.getElementById("boxCountInput").addEventListener("change", (e) => {
-      state.session.boxesBought = Math.max(0, Number(e.target.value || 0));
+      document.getElementById("manualLedgerDate").value = state.session.date;
       saveState();
     });
 
@@ -943,8 +1101,17 @@
 
     document.getElementById("finishSessionBtn").addEventListener("click", () => {
       const date = state.session.date || todayISO();
-      const totalCocks = state.players.reduce((s, p) => s + Number(p.cocks || 0), 0);
-      const patungan = totalCocks * Number(state.settings.pricePerCock || 0);
+      const attendees = state.players
+        .filter((p) => Number(p.cocks || 0) > 0)
+        .map((p) => ({
+          name: p.name,
+          cocks: Number(p.cocks),
+          amount: Number(p.cocks) * Number(state.settings.pricePerCock || 0),
+          paid: Boolean(p.paid)
+        }));
+
+      const totalCocks = attendees.reduce((s, a) => s + a.cocks, 0);
+      const patungan = attendees.reduce((s, a) => s + a.amount, 0);
       const officeFund = state.session.includeOfficeFund ? Number(state.settings.officeFundAmount || 0) : 0;
       const boxCost = Number(state.session.boxesBought || 0) * Number(state.settings.boxPrice || 0);
       const extrasCost = state.session.extras.reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -965,6 +1132,7 @@
 
       state.sessionsHistory.push({
         date,
+        attendees,
         totalCocks,
         patungan,
         officeFund,
@@ -981,11 +1149,12 @@
     });
 
     document.getElementById("addManualLedgerBtn").addEventListener("click", () => {
+      const date = document.getElementById("manualLedgerDate").value || todayISO();
       const desc = document.getElementById("manualLedgerDesc").value.trim() || "Catatan Kas";
       const amount = Number(document.getElementById("manualLedgerAmount").value || 0);
       const type = document.getElementById("manualLedgerType").value;
       if (amount <= 0) return showToast("Masukkan nominal valid");
-      state.ledger.push({ date: todayISO(), desc, type, amount });
+      state.ledger.push({ date, desc, type, amount });
       document.getElementById("manualLedgerDesc").value = "";
       document.getElementById("manualLedgerAmount").value = "";
       saveState();
