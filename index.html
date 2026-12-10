@@ -1,826 +1,6 @@
-<!DOCTYPE html>
-<html lang="id" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Badminton Kas & Kok Pro</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --surface-3: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --danger: #ef4444;
-      --radius: 14px;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --surface-3: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --accent: #059669;
-      --accent-hover: #047857;
-      --danger: #dc2626;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .app {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      touch-action: pan-y;
-    }
-
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button, input, select, textarea {
-      font-size: 0.9rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 9px 12px;
-      outline: none;
-      transition: all 0.15s ease;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    button:hover {
-      border-color: var(--accent);
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    button.primary:hover {
-      background: var(--accent-hover);
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: var(--danger);
-    }
-
-    button.icon-btn {
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      font-size: 1rem;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .tab-btn {
-      padding: 11px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--muted);
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: var(--shadow);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .stat-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-top: 6px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .controls-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 10px;
-      align-items: center;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .box-stepper-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px 8px;
-      height: 40px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-      user-select: none;
-      height: 40px;
-    }
-
-    .checkbox-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .player-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .player-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .player-meta {
-      min-width: 0;
-    }
-
-    .player-name {
-      font-weight: 600;
-      font-size: 0.94rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .stepper-count {
-      min-width: 24px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .paid-toggle {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .paid-toggle input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .extra-list, .history-list, .ledger-groups, .linked-accounts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .extra-row, .ledger-row, .linked-account-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    details.session-dropdown {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    details.session-dropdown > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 600;
-      user-select: none;
-    }
-
-    details.session-dropdown > summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .dropdown-chevron {
-      font-size: 0.8rem;
-      color: var(--accent);
-    }
-
-    .session-attendees {
-      padding: 10px 14px 12px 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .attendee-chip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .date-group {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-
-    .date-group-header {
-      background: var(--surface-3);
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .date-group-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .date-group-body .ledger-row {
-      background: var(--surface);
-    }
-
-    .footer-save-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .badge-in {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--accent);
-    }
-
-    .badge-out {
-      background: rgba(239, 68, 68, 0.16);
-      color: var(--danger);
-    }
-
-    .view-banner {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: var(--radius);
-      font-size: 0.85rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 540px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .edit-only.locked {
-      opacity: 0.55;
-      pointer-events: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 100;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 760px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .player-list {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="app" id="swipeContainer">
-    <div class="view-banner hidden" id="viewModeBanner">
-      <span><strong>Mode Lihat Saja (View-Only):</strong> Link baca-saja untuk grup. Tidak bisa mengubah data.</span>
-      <button id="exitViewParamBtn">Masuk Akun / Edit</button>
-    </div>
-
-    <header>
-      <div class="brand">
-        <h1>Badminton Kas & Kok</h1>
-        <p id="accountStatusText">Project: kas-badminton-97723 • Auto-sync realtime</p>
-      </div>
-      <div class="header-actions">
-        <button id="syncNowBtn">Sync Cloud</button>
-        <button id="shareViewLinkBtn">Salin Link View-Only</button>
-        <button id="openAccountBtn">Akun & Akses</button>
-        <button id="themeToggleBtn" class="icon-btn" title="Ganti Tema">🌓</button>
-      </div>
-    </header>
-
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Saldo Kas Aktif</div>
-        <div class="stat-value" id="statSaldo">Rp0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Kok Sesi Ini</div>
-        <div class="stat-value" id="statKokSesi">0 Kok</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Patungan Sesi Ini</div>
-        <div class="stat-value" id="statPatunganSesi">Rp0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Pengeluaran Sesi</div>
-        <div class="stat-value" id="statKeluarSesi">Rp0</div>
-      </div>
-    </section>
-
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="sesi">Sesi Main</button>
-      <button class="tab-btn" data-tab="kas">Kas Badminton</button>
-      <button class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
-    </nav>
-
-    <!-- TAB 1: SESI MAIN -->
-    <main id="tab-sesi" class="card">
-      <div class="card-header">
-        <div class="card-title">Input Sesi Hari Ini</div>
-        <button class="edit-only" id="addPlayerQuickBtn">+ Tambah Orang</button>
-      </div>
-
-      <div class="controls-bar edit-only">
-        <div class="field">
-          <label for="sessionDate">Tanggal Main</label>
-          <input type="date" id="sessionDate" />
-        </div>
-        <div class="field">
-          <label>Beli Box Kok</label>
-          <div class="box-stepper-box">
-            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(-1)" title="Kurangi box">−</button>
-            <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
-            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(1)" title="Tambah box">+</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Jatah Kas Kantor</label>
-          <label class="checkbox-row" for="officeFundCheckbox">
-            <input type="checkbox" id="officeFundCheckbox" />
-            <span id="officeFundLabel">Masukkan Kas Kantor (Rp250.000)</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="player-list" id="playerList"></div>
-
-      <div class="card edit-only" style="background: var(--surface-2); padding: 14px;">
-        <div class="card-header">
-          <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" style="min-width: 170px;" />
-            <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" style="width: 135px;" />
-            <button id="addExtraBtn">+ Biaya</button>
-          </div>
-        </div>
-        <div class="extra-list" id="extraList"></div>
-      </div>
-
-      <div class="footer-save-bar edit-only">
-        <div id="sessionSummaryNote" style="font-size: 0.88rem; color: var(--muted);"></div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button id="resetSessionBtn" class="danger">Reset Sesi</button>
-          <button id="finishSessionBtn" class="primary">Selesai & Simpan ke Kas</button>
-        </div>
-      </div>
-
-      <div class="card" style="background: var(--surface-2); padding: 14px; margin-top: 6px;">
-        <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan (Klik untuk Lihat Siapa Aja yang Main)</div>
-        <div class="history-list" id="historyList"></div>
-      </div>
-    </main>
-
-    <!-- TAB 2: KAS BADMINTON -->
-    <section id="tab-kas" class="card hidden">
-      <div class="card-header">
-        <div class="card-title">Buku Kas Badminton (Terpisah per Tanggal)</div>
-        <div class="edit-only" style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <input type="date" id="manualLedgerDate" />
-          <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 150px;" />
-          <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 120px;" />
-          <select id="manualLedgerType">
-            <option value="in">Pemasukan</option>
-            <option value="out">Pengeluaran</option>
-          </select>
-          <button id="addManualLedgerBtn" class="primary">+ Catat</button>
-        </div>
-      </div>
-      <div class="ledger-groups" id="ledgerList"></div>
-    </section>
-
-    <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
-    <section id="tab-pengaturan" class="card hidden">
-      <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
-      <div class="controls-bar edit-only">
-        <div class="field">
-          <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
-          <input type="number" id="pricePerCockInput" min="0" step="500" />
-        </div>
-        <div class="field">
-          <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
-          <input type="number" id="boxPriceInput" min="0" step="1000" />
-        </div>
-        <div class="field">
-          <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
-          <input type="number" id="officeFundAmountInput" min="0" step="5000" />
-        </div>
-      </div>
-
-      <div class="edit-only" style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." style="flex: 1; min-width: 180px;" />
-        <button id="addPlayerSettingBtn" class="primary">Tambah Pemain</button>
-        <button id="exportJsonBtn">Export JSON</button>
-        <button id="importJsonBtn">Import JSON</button>
-        <input type="file" id="importJsonFile" accept=".json" class="hidden" />
-      </div>
-
-      <div id="managePlayersList" class="extra-list"></div>
-    </section>
-  </div>
-
-  <!-- MODAL AKUN / MASTER / FIREBASE -->
-  <div class="modal-backdrop" id="accountModal">
-    <div class="modal">
-      <div class="card-header">
-        <div class="card-title">Akun, Role & Pengelola Master</div>
-        <button id="closeAccountBtn" class="icon-btn">✕</button>
-      </div>
-      <p style="font-size: 0.82rem; color: var(--muted); line-height: 1.45;">
-        Pakai <strong>Username/Kode + PIN</strong> (tanpa wajib Gmail). Akun <strong>Master</strong> bisa mengelola akun tertaut dan mengatur izin <strong>Bisa Edit</strong> atau <strong>Lihat Saja</strong>.
-      </p>
-
-      <div class="controls-bar">
-        <div class="field">
-          <label for="loginUsernameInput">Username / Kode Akun</label>
-          <input type="text" id="loginUsernameInput" placeholder="mis: master atau anggota1" />
-        </div>
-        <div class="field">
-          <label for="loginPinInput">PIN / Sandi</label>
-          <input type="password" id="loginPinInput" placeholder="PIN akun" />
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button id="loginAccountBtn" class="primary">Masuk Akun</button>
-        <button id="logoutAccountBtn">Keluar (Mode View)</button>
-      </div>
-
-      <div class="card" style="background: var(--surface-2); padding: 12px; gap: 10px;">
-        <div class="card-title" style="font-size: 0.92rem;">Kelola Akun Tertaut (Khusus Master)</div>
-        <div id="masterManagerLockedNote" style="font-size: 0.8rem; color: var(--muted);">
-          Masuk sebagai Akun Master untuk menambah/mengatur akun tertaut dan hak edit.
-        </div>
-        <div id="masterControlsBox" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="newSubUserInput" placeholder="Username anggota..." style="flex: 1; min-width: 130px;" />
-            <input type="text" id="newSubPinInput" placeholder="PIN..." style="width: 90px;" />
-            <select id="newSubRoleSelect">
-              <option value="viewer">Lihat Saja</option>
-              <option value="editor">Bisa Edit</option>
-            </select>
-            <button id="addSubAccountBtn" class="primary">+ Tautkan</button>
-          </div>
-          <div class="linked-accounts-list" id="linkedAccountsList"></div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="firebaseConfigInput">Firebase Config JSON (kas-badminton-97723)</label>
-        <textarea id="firebaseConfigInput" rows="6"></textarea>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button id="saveFirebaseBtn" class="primary">Simpan & Sync Cloud</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v7";
-    const TAB_ORDER = ["sesi", "kas", "pengaturan"];
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
-      authDomain: "kas-badminton-97723.firebaseapp.com",
-      databaseURL: "https://kas-badminton-97723-default-rtdb.firebaseio.com",
-      projectId: "kas-badminton-97723",
-      storageBucket: "kas-badminton-97723.firebasestorage.app",
-      messagingSenderId: "1058189633165",
-      appId: "1:1058189633165:web:ade156b0b3b4330bac24c4",
-      measurementId: "G-R7FTW7VV8J"
-    };
-    const DEFAULT_PLAYERS = [
-      "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
-      "Yadi", "Padlan", "Fredi", "Nabil", "Asep dikdik",
-      "Totong", "Fajar lokalan", "Fakar tkbm", "Dea", "Wahyudin"
-    ];
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const forcedViewParam = urlParams.get("mode") === "view";
-
-    function todayISO() {
-      const d = new Date();
-      const offset = d.getTimezoneOffset() * 60000;
-      return new Date(d - offset).toISOString().slice(0, 10);
-    }
-
-    function formatIDR(num) {
-      return "Rp" + Number(num || 0).toLocaleString("id-ID");
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    function createInitialState() {
-      return {
-        theme: "dark",
-        activeTab: "sesi",
-        lastUpdatedAt: 0,
-        auth: {
-          currentUser: "master",
-          currentRole: "master"
-        },
-        masterAccount: {
-          username: "master",
-          pin: "1234"
-        },
-        linkedAccounts: [
-          { username: "anggota1", pin: "0000", role: "viewer" }
-        ],
-        firebaseConfig: JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2),
-        settings: {
-          pricePerCock: 4000,
-          boxPrice: 195000,
-          officeFundAmount: 250000
-        },
-        players: DEFAULT_PLAYERS.map((name, idx) => ({
-          id: "p_" + (idx + 1) + "_" + Math.random().toString(36).slice(2, 6),
-          name,
-          cocks: 0,
-          paid: false
-        })),
-        session: {
-          date: todayISO(),
-          boxesBought: 1,
-          includeOfficeFund: false,
-          extras: []
-        },
-        sessionsHistory: [],
-        ledger: []
-      };
-    }
-
     let state = loadState();
     let isPushing = false;
+    let lastRenderedSnapshot = "";
 
     function loadState() {
       try {
@@ -911,8 +91,36 @@
       }
     }
 
+    function applyIncomingCloudData(incomingData, remoteTs, showNotice) {
+      const keepConfig = state.firebaseConfig;
+      const keepAuth = state.auth;
+      const keepTab = state.activeTab;
+      const nextState = {
+        ...createInitialState(),
+        ...incomingData,
+        lastUpdatedAt: remoteTs || Date.now(),
+        firebaseConfig: keepConfig,
+        auth: keepAuth,
+        activeTab: keepTab
+      };
+      const nextSnap = JSON.stringify({
+        players: nextState.players,
+        session: nextState.session,
+        sessionsHistory: nextState.sessionsHistory,
+        ledger: nextState.ledger,
+        settings: nextState.settings,
+        linkedAccounts: nextState.linkedAccounts
+      });
+      state = nextState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (nextSnap !== lastRenderedSnapshot) {
+        renderAll();
+      }
+      if (showNotice) showToast("Data ditarik dari Firebase");
+    }
+
     async function pullFromFirebase(showNotice = false, silentAuto = false) {
-      if (isPushing) return;
+      if (isPushing || !navigator.onLine) return;
       const activeEl = document.activeElement;
       if (silentAuto && activeEl && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
         return;
@@ -931,20 +139,7 @@
             const remoteTs = Number(json.data.lastUpdatedAt || json.updatedAt || 0);
             const localTs = Number(state.lastUpdatedAt || 0);
             if (!silentAuto || remoteTs > localTs) {
-              const keepConfig = state.firebaseConfig;
-              const keepAuth = state.auth;
-              const keepTab = state.activeTab;
-              state = {
-                ...createInitialState(),
-                ...json.data,
-                lastUpdatedAt: remoteTs || Date.now(),
-                firebaseConfig: keepConfig,
-                auth: keepAuth,
-                activeTab: keepTab
-              };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-              if (showNotice) showToast("Data ditarik dari Firebase");
+              applyIncomingCloudData(json.data, remoteTs, showNotice);
             }
           } else if (showNotice) {
             showToast("Belum ada data di cloud");
@@ -960,20 +155,7 @@
             const remoteTs = Number(parsedCloud.lastUpdatedAt || 0);
             const localTs = Number(state.lastUpdatedAt || 0);
             if (!silentAuto || remoteTs > localTs) {
-              const keepConfig = state.firebaseConfig;
-              const keepAuth = state.auth;
-              const keepTab = state.activeTab;
-              state = {
-                ...createInitialState(),
-                ...parsedCloud,
-                lastUpdatedAt: remoteTs || Date.now(),
-                firebaseConfig: keepConfig,
-                auth: keepAuth,
-                activeTab: keepTab
-              };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-              if (showNotice) showToast("Data ditarik dari Firestore");
+              applyIncomingCloudData(parsedCloud, remoteTs, showNotice);
             }
           } else if (showNotice) {
             showToast("Belum ada dokumen di Firestore");
@@ -1046,7 +228,7 @@
     function renderPlayers() {
       const editable = canEdit();
       const container = document.getElementById("playerList");
-      container.innerHTML = "";
+      const frag = document.createDocumentFragment();
       state.players.forEach((p) => {
         const subtotal = p.cocks * Number(state.settings.pricePerCock || 0);
         const row = document.createElement("div");
@@ -1067,17 +249,18 @@
           </label>
           ${editable ? `<button class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
         `;
-        container.appendChild(row);
+        frag.appendChild(row);
       });
+      container.replaceChildren(frag);
     }
 
     function renderExtras() {
       const list = document.getElementById("extraList");
-      list.innerHTML = "";
       if (!state.session.extras.length) {
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada biaya lain di sesi ini.</div>`;
         return;
       }
+      const frag = document.createDocumentFragment();
       state.session.extras.forEach((ex, idx) => {
         const div = document.createElement("div");
         div.className = "extra-row";
@@ -1085,17 +268,18 @@
           <span><strong>${escapeHtml(ex.desc)}</strong> • ${formatIDR(ex.amount)}</span>
           <button class="danger icon-btn" onclick="removeExtra(${idx})" title="Hapus biaya">✕</button>
         `;
-        list.appendChild(div);
+        frag.appendChild(div);
       });
+      list.replaceChildren(frag);
     }
 
     function renderHistory() {
       const list = document.getElementById("historyList");
-      list.innerHTML = "";
       if (!state.sessionsHistory.length) {
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada sesi yang disimpan ke kas.</div>`;
         return;
       }
+      const frag = document.createDocumentFragment();
       state.sessionsHistory.forEach((h) => {
         const attendees = Array.isArray(h.attendees) ? h.attendees : [];
         const details = document.createElement("details");
@@ -1123,14 +307,14 @@
             <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Total Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
           </div>
         `;
-        list.appendChild(details);
+        frag.appendChild(details);
       });
+      list.replaceChildren(frag);
     }
 
     function renderLedger() {
       const editable = canEdit();
       const container = document.getElementById("ledgerList");
-      container.innerHTML = "";
       if (!state.ledger.length) {
         container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
         return;
@@ -1144,6 +328,7 @@
       });
 
       let running = 0;
+      const frag = document.createDocumentFragment();
       grouped.forEach((items, dateKey) => {
         let dayIn = 0;
         let dayOut = 0;
@@ -1183,14 +368,15 @@
           </div>
           <div class="date-group-body">${rowsHtml}</div>
         `;
-        container.appendChild(groupEl);
+        frag.appendChild(groupEl);
       });
+      container.replaceChildren(frag);
     }
 
     function renderManagePlayers() {
       const editable = canEdit();
       const list = document.getElementById("managePlayersList");
-      list.innerHTML = "";
+      const frag = document.createDocumentFragment();
       state.players.forEach((p, idx) => {
         const row = document.createElement("div");
         row.className = "extra-row";
@@ -1198,8 +384,9 @@
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
           ${editable ? `<button class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : ""}
         `;
-        list.appendChild(row);
+        frag.appendChild(row);
       });
+      list.replaceChildren(frag);
     }
 
     function renderAccountAndPermissions() {
@@ -1210,7 +397,7 @@
 
       document.getElementById("viewModeBanner").classList.toggle("hidden", !forcedViewParam);
       document.getElementById("accountStatusText").textContent =
-        `Akun: ${user} (${roleLabel}) • Auto-sync realtime • Geser pindah tab`;
+        `Akun: ${user} (${roleLabel}) • Auto-sync tiap 15d • Geser pindah tab`;
 
       document.querySelectorAll(".edit-only").forEach((el) => {
         el.classList.toggle("locked", !editable);
@@ -1221,7 +408,7 @@
       document.getElementById("masterControlsBox").classList.toggle("hidden", !isMaster);
 
       const linkedList = document.getElementById("linkedAccountsList");
-      linkedList.innerHTML = "";
+      const frag = document.createDocumentFragment();
       state.linkedAccounts.forEach((acc, idx) => {
         const row = document.createElement("div");
         row.className = "linked-account-item";
@@ -1238,8 +425,9 @@
             <button class="danger icon-btn" onclick="deleteLinkedAccount(${idx})" title="Hapus akun tertaut">✕</button>
           </div>
         `;
-        linkedList.appendChild(row);
+        frag.appendChild(row);
       });
+      linkedList.replaceChildren(frag);
 
       document.getElementById("firebaseConfigInput").value = state.firebaseConfig || "";
     }
@@ -1264,6 +452,15 @@
       renderHistory();
       renderLedger();
       renderManagePlayers();
+
+      lastRenderedSnapshot = JSON.stringify({
+        players: state.players,
+        session: state.session,
+        sessionsHistory: state.sessionsHistory,
+        ledger: state.ledger,
+        settings: state.settings,
+        linkedAccounts: state.linkedAccounts
+      });
     }
 
     function escapeHtml(str) {
@@ -1615,11 +812,16 @@
 
     renderAll();
     pullFromFirebase(false, false);
-    setInterval(() => {
+
+    let autoSyncTimer = setInterval(() => {
       if (!document.hidden) {
         pullFromFirebase(false, true);
       }
-    }, 3000);
+    }, 15000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        pullFromFirebase(false, true);
+      }
+    });
   </script>
-</body>
-</html>
