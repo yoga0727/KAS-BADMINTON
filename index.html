@@ -542,7 +542,7 @@
     <header>
       <div class="brand">
         <h1>Badminton Kas & Kok</h1>
-        <p id="accountStatusText">Project: kas-badminton-97723 • Tersimpan otomatis</p>
+        <p id="accountStatusText">Project: kas-badminton-97723 • Auto-sync tiap 15d</p>
       </div>
       <div class="header-actions">
         <button id="syncNowBtn">Sync Cloud</button>
@@ -742,7 +742,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v6";
+    const STORAGE_KEY = "badminton_kas_kok_pro_v8";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
@@ -777,13 +777,14 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
+      setTimeout(() => el.classList.remove("show"), 2000);
     }
 
     function createInitialState() {
       return {
         theme: "dark",
         activeTab: "sesi",
+        lastUpdatedAt: 0,
         auth: {
           currentUser: "master",
           currentRole: "master"
@@ -819,6 +820,8 @@
     }
 
     let state = loadState();
+    let isPushing = false;
+    let lastRenderedSnapshot = "";
 
     function loadState() {
       try {
@@ -869,9 +872,11 @@
       const cfg = parseFirebaseConfig();
       const target = cfg ? getCloudDocPath(cfg) : null;
       if (!target) return;
+      isPushing = true;
       try {
+        const ts = Number(state.lastUpdatedAt || Date.now());
         const payload = {
-          updatedAt: new Date().toISOString(),
+          updatedAt: ts,
           data: state
         };
         if (target.kind === "rtdb") {
@@ -889,7 +894,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               fields: {
-                updatedAt: { stringValue: payload.updatedAt },
+                updatedAt: { stringValue: String(ts) },
                 stateJson: { stringValue: JSON.stringify(state) }
               }
             })
@@ -899,42 +904,83 @@
         if (showNotice) showToast("Tersinkron ke Firebase Realtime DB");
       } catch {
         if (showNotice) showToast("Gagal sync cloud (cek Rules & koneksi)");
+      } finally {
+        isPushing = false;
       }
     }
 
-    async function pullFromFirebase(showNotice = false) {
+    function getDataSnapshot(obj) {
+      return JSON.stringify({
+        players: obj.players,
+        session: obj.session,
+        sessionsHistory: obj.sessionsHistory,
+        ledger: obj.ledger,
+        settings: obj.settings,
+        linkedAccounts: obj.linkedAccounts
+      });
+    }
+
+    function applyIncomingCloudData(incomingData, remoteTs, showNotice) {
+      const keepConfig = state.firebaseConfig;
+      const keepAuth = state.auth;
+      const keepTab = state.activeTab;
+      const nextState = {
+        ...createInitialState(),
+        ...incomingData,
+        lastUpdatedAt: remoteTs || Date.now(),
+        firebaseConfig: keepConfig,
+        auth: keepAuth,
+        activeTab: keepTab
+      };
+      const nextSnap = getDataSnapshot(nextState);
+      state = nextState;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (nextSnap !== lastRenderedSnapshot) {
+        renderAll();
+      }
+      if (showNotice) showToast("Data ditarik dari Firebase");
+    }
+
+    async function pullFromFirebase(showNotice = false, silentAuto = false) {
+      if (isPushing || !navigator.onLine) return;
+      const activeEl = document.activeElement;
+      if (silentAuto && activeEl && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
+        return;
+      }
+
       const cfg = parseFirebaseConfig();
       const target = cfg ? getCloudDocPath(cfg) : null;
       if (!target) return;
       try {
         if (target.kind === "rtdb") {
           const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
-          const res = await fetch(target.url + authQuery);
+          const res = await fetch(target.url + authQuery, { cache: "no-store" });
           if (!res.ok) throw new Error("RTDB HTTP " + res.status);
           const json = await res.json();
           if (json && json.data) {
-            const keepConfig = state.firebaseConfig;
-            const keepAuth = state.auth;
-            state = { ...createInitialState(), ...json.data, firebaseConfig: keepConfig, auth: keepAuth };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-            if (showNotice) showToast("Data ditarik dari Firebase");
+            const remoteTs = Number(json.data.lastUpdatedAt || json.updatedAt || 0);
+            const localTs = Number(state.lastUpdatedAt || 0);
+            if (!silentAuto || remoteTs > localTs) {
+              applyIncomingCloudData(json.data, remoteTs, showNotice);
+            }
           } else if (showNotice) {
             showToast("Belum ada data di cloud");
           }
         } else {
           const keyParam = cfg.apiKey ? `?key=${encodeURIComponent(cfg.apiKey)}` : "";
-          const res = await fetch(target.url + keyParam);
+          const res = await fetch(target.url + keyParam, { cache: "no-store" });
           if (!res.ok) throw new Error("Firestore HTTP " + res.status);
           const doc = await res.json();
           const rawStr = doc?.fields?.stateJson?.stringValue;
           if (rawStr) {
-            const keepConfig = state.firebaseConfig;
-            const keepAuth = state.auth;
-            state = { ...createInitialState(), ...JSON.parse(rawStr), firebaseConfig: keepConfig, auth: keepAuth };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-            if (showNotice) showToast("Data ditarik dari Firestore");
+            const parsedCloud = JSON.parse(rawStr);
+            const remoteTs = Number(parsedCloud.lastUpdatedAt || 0);
+            const localTs = Number(state.lastUpdatedAt || 0);
+            if (!silentAuto || remoteTs > localTs) {
+              applyIncomingCloudData(parsedCloud, remoteTs, showNotice);
+            }
           } else if (showNotice) {
             showToast("Belum ada dokumen di Firestore");
           }
@@ -951,7 +997,10 @@
     }
 
     function saveState(syncCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      state.lastUpdatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
       renderAll();
       if (syncCloud && canEdit()) {
         pushToFirebase(false);
@@ -961,7 +1010,9 @@
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
       state.activeTab = tabName;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
       applyTabUI();
     }
 
@@ -1005,7 +1056,7 @@
     function renderPlayers() {
       const editable = canEdit();
       const container = document.getElementById("playerList");
-      container.innerHTML = "";
+      const frag = document.createDocumentFragment();
       state.players.forEach((p) => {
         const subtotal = p.cocks * Number(state.settings.pricePerCock || 0);
         const row = document.createElement("div");
@@ -1026,17 +1077,18 @@
           </label>
           ${editable ? `<button class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
         `;
-        container.appendChild(row);
+        frag.appendChild(row);
       });
+      container.replaceChildren(frag);
     }
 
     function renderExtras() {
       const list = document.getElementById("extraList");
-      list.innerHTML = "";
       if (!state.session.extras.length) {
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada biaya lain di sesi ini.</div>`;
         return;
       }
+      const frag = document.createDocumentFragment();
       state.session.extras.forEach((ex, idx) => {
         const div = document.createElement("div");
         div.className = "extra-row";
@@ -1044,17 +1096,18 @@
           <span><strong>${escapeHtml(ex.desc)}</strong> • ${formatIDR(ex.amount)}</span>
           <button class="danger icon-btn" onclick="removeExtra(${idx})" title="Hapus biaya">✕</button>
         `;
-        list.appendChild(div);
+        frag.appendChild(div);
       });
+      list.replaceChildren(frag);
     }
 
     function renderHistory() {
       const list = document.getElementById("historyList");
-      list.innerHTML = "";
       if (!state.sessionsHistory.length) {
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada sesi yang disimpan ke kas.</div>`;
         return;
       }
+      const frag = document.createDocumentFragment();
       state.sessionsHistory.forEach((h) => {
         const attendees = Array.isArray(h.attendees) ? h.attendees : [];
         const details = document.createElement("details");
@@ -1082,14 +1135,14 @@
             <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Total Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
           </div>
         `;
-        list.appendChild(details);
+        frag.appendChild(details);
       });
+      list.replaceChildren(frag);
     }
 
     function renderLedger() {
       const editable = canEdit();
       const container = document.getElementById("ledgerList");
-      container.innerHTML = "";
       if (!state.ledger.length) {
         container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
         return;
@@ -1103,6 +1156,7 @@
       });
 
       let running = 0;
+      const frag = document.createDocumentFragment();
       grouped.forEach((items, dateKey) => {
         let dayIn = 0;
         let dayOut = 0;
@@ -1142,14 +1196,15 @@
           </div>
           <div class="date-group-body">${rowsHtml}</div>
         `;
-        container.appendChild(groupEl);
+        frag.appendChild(groupEl);
       });
+      container.replaceChildren(frag);
     }
 
     function renderManagePlayers() {
       const editable = canEdit();
       const list = document.getElementById("managePlayersList");
-      list.innerHTML = "";
+      const frag = document.createDocumentFragment();
       state.players.forEach((p, idx) => {
         const row = document.createElement("div");
         row.className = "extra-row";
@@ -1157,8 +1212,9 @@
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
           ${editable ? `<button class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : ""}
         `;
-        list.appendChild(row);
+        frag.appendChild(row);
       });
+      list.replaceChildren(frag);
     }
 
     function renderAccountAndPermissions() {
@@ -1169,7 +1225,7 @@
 
       document.getElementById("viewModeBanner").classList.toggle("hidden", !forcedViewParam);
       document.getElementById("accountStatusText").textContent =
-        `Akun: ${user} (${roleLabel}) • kas-badminton-97723 • Geser pindah tab`;
+        `Akun: ${user} (${roleLabel}) • Auto-sync tiap 15d • Geser pindah tab`;
 
       document.querySelectorAll(".edit-only").forEach((el) => {
         el.classList.toggle("locked", !editable);
@@ -1180,7 +1236,7 @@
       document.getElementById("masterControlsBox").classList.toggle("hidden", !isMaster);
 
       const linkedList = document.getElementById("linkedAccountsList");
-      linkedList.innerHTML = "";
+      const frag = document.createDocumentFragment();
       state.linkedAccounts.forEach((acc, idx) => {
         const row = document.createElement("div");
         row.className = "linked-account-item";
@@ -1197,8 +1253,9 @@
             <button class="danger icon-btn" onclick="deleteLinkedAccount(${idx})" title="Hapus akun tertaut">✕</button>
           </div>
         `;
-        linkedList.appendChild(row);
+        frag.appendChild(row);
       });
+      linkedList.replaceChildren(frag);
 
       document.getElementById("firebaseConfigInput").value = state.firebaseConfig || "";
     }
@@ -1223,6 +1280,8 @@
       renderHistory();
       renderLedger();
       renderManagePlayers();
+
+      lastRenderedSnapshot = getDataSnapshot(state);
     }
 
     function escapeHtml(str) {
@@ -1235,14 +1294,14 @@
       if (!canEdit()) return;
       const p = state.players.find((item) => item.id === id);
       if (!p) return;
-      p.cocks = Math.max(0, Number(p.cocks || 0) + delta);
-      saveState();
+      p.cocks = Math.max(0, Number(p.cocks || 0) + Number(delta || 0));
+      saveState(true);
     };
 
     window.changeBoxes = function (delta) {
       if (!canEdit()) return;
-      state.session.boxesBought = Math.max(0, Number(state.session.boxesBought || 0) + delta);
-      saveState();
+      state.session.boxesBought = Math.max(0, Number(state.session.boxesBought || 0) + Number(delta || 0));
+      saveState(true);
     };
 
     window.togglePaid = function (id, checked) {
@@ -1250,25 +1309,25 @@
       const p = state.players.find((item) => item.id === id);
       if (!p) return;
       p.paid = checked;
-      saveState();
+      saveState(true);
     };
 
     window.removeExtra = function (idx) {
       if (!canEdit()) return;
       state.session.extras.splice(idx, 1);
-      saveState();
+      saveState(true);
     };
 
     window.deleteLedger = function (idx) {
       if (!canEdit()) return;
       state.ledger.splice(idx, 1);
-      saveState();
+      saveState(true);
     };
 
     window.deletePlayer = function (id) {
       if (!canEdit()) return;
       state.players = state.players.filter((p) => p.id !== id);
-      saveState();
+      saveState(true);
       showToast("Nama dihapus");
     };
 
@@ -1276,14 +1335,14 @@
       if (state.auth?.currentRole !== "master") return;
       if (!state.linkedAccounts[idx]) return;
       state.linkedAccounts[idx].role = role;
-      saveState();
+      saveState(true);
       showToast("Izin akun diperbarui");
     };
 
     window.deleteLinkedAccount = function (idx) {
       if (state.auth?.currentRole !== "master") return;
       state.linkedAccounts.splice(idx, 1);
-      saveState();
+      saveState(true);
       showToast("Akun tertaut dihapus");
     };
 
@@ -1297,7 +1356,7 @@
         cocks: 0,
         paid: false
       });
-      saveState();
+      saveState(true);
       showToast(`${name} ditambahkan`);
     }
 
@@ -1329,7 +1388,7 @@
     });
 
     document.getElementById("syncNowBtn").addEventListener("click", () => {
-      pullFromFirebase(true);
+      pullFromFirebase(true, false);
     });
 
     document.getElementById("shareViewLinkBtn").addEventListener("click", () => {
@@ -1348,20 +1407,23 @@
 
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
-      saveState(false);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderAll();
     });
 
     document.getElementById("sessionDate").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.session.date = e.target.value || todayISO();
       document.getElementById("manualLedgerDate").value = state.session.date;
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("officeFundCheckbox").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.session.includeOfficeFund = e.target.checked;
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("addExtraBtn").addEventListener("click", () => {
@@ -1372,7 +1434,7 @@
       state.session.extras.push({ desc, amount });
       document.getElementById("extraDescInput").value = "";
       document.getElementById("extraAmountInput").value = "";
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("addPlayerQuickBtn").addEventListener("click", () => {
@@ -1391,19 +1453,19 @@
     document.getElementById("pricePerCockInput").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.settings.pricePerCock = Math.max(0, Number(e.target.value || 0));
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("boxPriceInput").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.settings.boxPrice = Math.max(0, Number(e.target.value || 0));
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("officeFundAmountInput").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.settings.officeFundAmount = Math.max(0, Number(e.target.value || 0));
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
@@ -1412,7 +1474,7 @@
       state.session.boxesBought = 1;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
-      saveState();
+      saveState(true);
       showToast("Sesi direset");
     });
 
@@ -1462,7 +1524,7 @@
       state.session.includeOfficeFund = false;
       state.session.extras = [];
 
-      saveState();
+      saveState(true);
       showToast("Sesi disimpan & otomatis masuk ke Kas!");
     });
 
@@ -1476,7 +1538,7 @@
       state.ledger.push({ date, desc, type, amount });
       document.getElementById("manualLedgerDesc").value = "";
       document.getElementById("manualLedgerAmount").value = "";
-      saveState();
+      saveState(true);
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -1504,7 +1566,7 @@
         try {
           const imported = JSON.parse(reader.result);
           state = { ...createInitialState(), ...imported };
-          saveState();
+          saveState(true);
           showToast("Data JSON berhasil di-import");
         } catch {
           showToast("File JSON tidak valid");
@@ -1524,7 +1586,10 @@
 
       if (user === state.masterAccount.username && pin === state.masterAccount.pin) {
         state.auth = { currentUser: user, currentRole: "master" };
-        saveState(false);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        renderAll();
         modal.classList.remove("open");
         return showToast("Masuk sebagai Akun Master");
       }
@@ -1532,7 +1597,10 @@
       const found = state.linkedAccounts.find((a) => a.username === user && a.pin === pin);
       if (found) {
         state.auth = { currentUser: found.username, currentRole: found.role };
-        saveState(false);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        renderAll();
         modal.classList.remove("open");
         return showToast(`Masuk sebagai ${found.username} (${found.role === "editor" ? "Bisa Edit" : "Lihat Saja"})`);
       }
@@ -1542,7 +1610,10 @@
 
     document.getElementById("logoutAccountBtn").addEventListener("click", () => {
       state.auth = { currentUser: "Tamu", currentRole: "viewer" };
-      saveState(false);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderAll();
       modal.classList.remove("open");
       showToast("Beralih ke mode Lihat Saja");
     });
@@ -1556,20 +1627,35 @@
       state.linkedAccounts.push({ username, pin, role });
       document.getElementById("newSubUserInput").value = "";
       document.getElementById("newSubPinInput").value = "";
-      saveState();
+      saveState(true);
       showToast("Akun tertaut ditambahkan");
     });
 
     document.getElementById("saveFirebaseBtn").addEventListener("click", () => {
       state.firebaseConfig = document.getElementById("firebaseConfigInput").value.trim();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      state.lastUpdatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
       renderAll();
       pushToFirebase(true);
       modal.classList.remove("open");
     });
 
     renderAll();
-    pullFromFirebase(false);
+    pullFromFirebase(false, false);
+
+    setInterval(() => {
+      if (!document.hidden) {
+        pullFromFirebase(false, true);
+      }
+    }, 15000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        pullFromFirebase(false, true);
+      }
+    });
   </script>
 </body>
 </html>
