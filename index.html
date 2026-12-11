@@ -47,33 +47,41 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 0 16px 92px 16px;
+      padding: 0 0 92px 0;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .app {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      touch-action: pan-y;
-    }
-
-    /* Foto 2: Judul selalu di atas */
+    /* Foto 1: Bar navigasi atas nempel penuh kiri kanan tanpa spasi dan tanpa sudut bulat */
     header {
       position: sticky;
       top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
       z-index: 45;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0 0 var(--radius) var(--radius);
-      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 12px 16px;
       box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 16px auto 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      touch-action: pan-y;
     }
 
     .brand-left {
@@ -86,6 +94,13 @@
       font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+    }
+
+    .content-pad {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     button, input, select {
@@ -249,7 +264,6 @@
       color: var(--muted);
     }
 
-    /* Foto 1: Tanggal lengkap rata tengah */
     .date-picker-box {
       position: relative;
       display: flex;
@@ -522,15 +536,18 @@
       gap: 8px;
     }
 
+    /* Bar bawah rata penuh kiri kanan tanpa sudut bulat, serasi dengan bar atas */
     .sticky-bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
+      width: 100%;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 10px 16px;
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+      border-radius: 0;
+      padding: 12px 16px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
       z-index: 45;
     }
 
@@ -539,7 +556,7 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
 
     .badge {
@@ -700,7 +717,7 @@
 
     .toast {
       position: fixed;
-      bottom: 74px;
+      bottom: 82px;
       right: 18px;
       background: var(--accent);
       color: #fff;
@@ -732,150 +749,154 @@
   </style>
 </head>
 <body>
-  <div class="app" id="swipeContainer">
-    <header>
+  <header>
+    <div class="header-inner">
       <div class="brand-left">
         <button type="button" id="openMenuBtn" class="icon-btn" title="Menu Garis Tiga">☰</button>
         <div class="brand">
           <h1>Badminton Kas & Kok</h1>
         </div>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Saldo Kas Aktif</div>
-        <div class="stat-value" id="statSaldo">Rp0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Kok Sesi Ini</div>
-        <div class="stat-value" id="statKokSesi">0 Kok</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Patungan Sesi Ini</div>
-        <div class="stat-value" id="statPatunganSesi">Rp0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Pengeluaran Sesi</div>
-        <div class="stat-value" id="statKeluarSesi">Rp0</div>
-      </div>
-    </section>
-
-    <nav class="tabs">
-      <button type="button" class="tab-btn active" data-tab="sesi">Sesi Main</button>
-      <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
-      <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
-    </nav>
-
-    <!-- TAB 1: SESI MAIN -->
-    <main id="tab-sesi" class="card">
-      <div class="card-header">
-        <div class="card-title">Input Sesi Hari Ini</div>
-        <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
-      </div>
-
-      <div class="sym-grid-2">
-        <div class="field span-full">
-          <label for="sessionDate">Tanggal Main</label>
-          <div class="date-picker-box">
-            <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
-            <input type="date" id="sessionDate" class="date-native-overlay" />
-          </div>
+  <div class="app" id="swipeContainer">
+    <div class="content-pad">
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Saldo Kas Aktif</div>
+          <div class="stat-value" id="statSaldo">Rp0</div>
         </div>
-        <div class="field">
-          <label>Beli Box Kok</label>
-          <div class="box-stepper-box">
-            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
-            <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
-            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
-          </div>
+        <div class="stat-card">
+          <div class="stat-label">Kok Sesi Ini</div>
+          <div class="stat-value" id="statKokSesi">0 Kok</div>
         </div>
-        <div class="field">
-          <label>Jatah Kas Kantor</label>
-          <label class="checkbox-row" for="officeFundCheckbox">
-            <input type="checkbox" id="officeFundCheckbox" />
-            <span id="officeFundLabel">Kas Kantor (Rp250.000)</span>
-          </label>
+        <div class="stat-card">
+          <div class="stat-label">Patungan Sesi Ini</div>
+          <div class="stat-value" id="statPatunganSesi">Rp0</div>
         </div>
-      </div>
+        <div class="stat-card">
+          <div class="stat-label">Pengeluaran Sesi</div>
+          <div class="stat-value" id="statKeluarSesi">Rp0</div>
+        </div>
+      </section>
 
-      <div class="quick-add-grid">
-        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru..." />
-        <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah</button>
-      </div>
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="sesi">Sesi Main</button>
+        <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
+        <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
+      </nav>
 
-      <div class="player-list" id="playerList"></div>
+      <!-- TAB 1: SESI MAIN -->
+      <main id="tab-sesi" class="card">
+        <div class="card-header">
+          <div class="card-title">Input Sesi Hari Ini</div>
+          <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
+        </div>
 
-      <div class="card" style="background: var(--surface-2); padding: 14px;">
-        <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
         <div class="sym-grid-2">
-          <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" />
-          <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" />
-          <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Biaya</button>
+          <div class="field span-full">
+            <label for="sessionDate">Tanggal Main</label>
+            <div class="date-picker-box">
+              <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
+              <input type="date" id="sessionDate" class="date-native-overlay" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Beli Box Kok</label>
+            <div class="box-stepper-box">
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
+              <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Jatah Kas Kantor</label>
+            <label class="checkbox-row" for="officeFundCheckbox">
+              <input type="checkbox" id="officeFundCheckbox" />
+              <span id="officeFundLabel">Kas Kantor (Rp250.000)</span>
+            </label>
+          </div>
         </div>
-        <div class="extra-list" id="extraList"></div>
-      </div>
-    </main>
 
-    <!-- TAB 2: KAS BADMINTON -->
-    <section id="tab-kas" class="card hidden">
-      <div class="card-header">
-        <div class="card-title">Buku Kas Badminton</div>
-      </div>
+        <div class="quick-add-grid">
+          <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru..." />
+          <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah</button>
+        </div>
 
-      <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
+        <div class="player-list" id="playerList"></div>
 
-      <div class="field">
-        <label for="kasFilterSelect">Filter Kategori Kas</label>
-        <select id="kasFilterSelect">
-          <option value="all">Semua Transaksi</option>
-          <option value="in">Pemasukan</option>
-          <option value="out">Pengeluaran</option>
-          <option value="patungan">Patungan Main</option>
-          <option value="belum">Ada yang Belum Bayar</option>
-          <option value="lunas">Sudah Lunas Semua</option>
-        </select>
-      </div>
+        <div class="card" style="background: var(--surface-2); padding: 14px;">
+          <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
+          <div class="sym-grid-2">
+            <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" />
+            <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" />
+            <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Biaya</button>
+          </div>
+          <div class="extra-list" id="extraList"></div>
+        </div>
+      </main>
 
-      <div class="sym-grid-2">
-        <input type="date" id="manualLedgerDate" />
-        <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
-        <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
-        <select id="manualLedgerType">
-          <option value="in">Pemasukan</option>
-          <option value="out">Pengeluaran</option>
-        </select>
-        <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Catat</button>
-      </div>
+      <!-- TAB 2: KAS BADMINTON -->
+      <section id="tab-kas" class="card hidden">
+        <div class="card-header">
+          <div class="card-title">Buku Kas Badminton</div>
+        </div>
 
-      <div class="ledger-groups" id="ledgerList"></div>
-    </section>
+        <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
 
-    <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
-    <section id="tab-pengaturan" class="card hidden">
-      <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
-      <div class="sym-grid-2">
         <div class="field">
-          <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
-          <input type="number" id="pricePerCockInput" min="0" step="500" />
+          <label for="kasFilterSelect">Filter Kategori Kas</label>
+          <select id="kasFilterSelect">
+            <option value="all">Semua Transaksi</option>
+            <option value="in">Pemasukan</option>
+            <option value="out">Pengeluaran</option>
+            <option value="patungan">Patungan Main</option>
+            <option value="belum">Ada yang Belum Bayar</option>
+            <option value="lunas">Sudah Lunas Semua</option>
+          </select>
         </div>
-        <div class="field">
-          <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
-          <input type="number" id="boxPriceInput" min="0" step="1000" />
-        </div>
-        <div class="field span-full">
-          <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
-          <input type="number" id="officeFundAmountInput" min="0" step="5000" />
-        </div>
-      </div>
 
-      <div class="quick-add-grid">
-        <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
-        <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
-      </div>
+        <div class="sym-grid-2">
+          <input type="date" id="manualLedgerDate" />
+          <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
+          <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
+          <select id="manualLedgerType">
+            <option value="in">Pemasukan</option>
+            <option value="out">Pengeluaran</option>
+          </select>
+          <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Catat</button>
+        </div>
 
-      <div id="managePlayersList" class="extra-list"></div>
-    </section>
+        <div class="ledger-groups" id="ledgerList"></div>
+      </section>
+
+      <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
+      <section id="tab-pengaturan" class="card hidden">
+        <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
+        <div class="sym-grid-2">
+          <div class="field">
+            <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
+            <input type="number" id="pricePerCockInput" min="0" step="500" />
+          </div>
+          <div class="field">
+            <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
+            <input type="number" id="boxPriceInput" min="0" step="1000" />
+          </div>
+          <div class="field span-full">
+            <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
+            <input type="number" id="officeFundAmountInput" min="0" step="5000" />
+          </div>
+        </div>
+
+        <div class="quick-add-grid">
+          <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
+          <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
+        </div>
+
+        <div id="managePlayersList" class="extra-list"></div>
+      </section>
+    </div>
   </div>
 
   <!-- STICKY BAR BAWAH LAYAR -->
@@ -980,7 +1001,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v6";
+    const STORAGE_KEY = "badminton_kas_local_v8";
+    const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
@@ -1411,7 +1433,13 @@
         : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
     }
 
+    /* Foto 2: Huruf standar semua, pembatas tiap poin, titik dua lurus, dan link aplikasi di paling bawah */
     function formatRekapPlainText(info) {
+      const sep = "----------------------------------------";
+      const liveLink = (window.location && window.location.href && window.location.href.startsWith("http"))
+        ? window.location.href
+        : APP_URL;
+
       const mainLines = info.playersSource.length
         ? info.playersSource.map((a, i) => `${i + 1}. ${a.name} — ${a.cocks} kok (${formatIDR(a.amount)}) [${a.paid ? "Lunas" : "Belum"}]`)
         : ["- Belum ada data pemain main"];
@@ -1423,18 +1451,21 @@
       return [
         `*KAS BADMINTON*`,
         `${info.fullDate}`,
-        "```",
-        `Kas Awal       : ${formatIDR(info.kasAwal)}`,
+        sep,
+        `Kas Awal          : ${formatIDR(info.kasAwal)}`,
         `Pemasukan      : ${formatIDR(info.dayIn)}`,
-        `Pengeluaran    : ${formatIDR(info.dayOut)}`,
-        `Sisa Kas Akhir : ${formatIDR(info.sisaKas)}`,
-        `Jumlah Kok     : ${info.totalCocks} Kok`,
-        "```",
+        `Pengeluaran     : ${formatIDR(info.dayOut)}`,
+        `Sisa Kas Akhir  : ${formatIDR(info.sisaKas)}`,
+        `Jumlah Kok       : ${info.totalCocks} Kok`,
+        sep,
         `*SIAPA AJA YANG MAIN:*`,
         ...mainLines,
-        ``,
+        sep,
         `*SIAPA AJA YANG BELUM BAYAR:*`,
-        ...unpaidLines
+        ...unpaidLines,
+        sep,
+        `Link Kas Badminton:`,
+        `${liveLink}`
       ].join("\n");
     }
 
