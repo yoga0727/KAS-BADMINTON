@@ -536,7 +536,7 @@
   <div class="app" id="swipeContainer">
     <div class="view-banner hidden" id="viewModeBanner">
       <span><strong>Mode Lihat Saja (View-Only):</strong> Link baca-saja untuk grup. Tidak bisa mengubah data.</span>
-      <button id="exitViewParamBtn">Masuk Akun / Edit</button>
+      <button type="button" id="exitViewParamBtn">Masuk Akun / Edit</button>
     </div>
 
     <header>
@@ -545,10 +545,10 @@
         <p id="accountStatusText">Project: kas-badminton-97723 • Auto-sync tiap 15d</p>
       </div>
       <div class="header-actions">
-        <button id="syncNowBtn">Sync Cloud</button>
-        <button id="shareViewLinkBtn">Salin Link View-Only</button>
-        <button id="openAccountBtn">Akun & Akses</button>
-        <button id="themeToggleBtn" class="icon-btn" title="Ganti Tema">🌓</button>
+        <button type="button" id="syncNowBtn">Sync Cloud</button>
+        <button type="button" id="shareViewLinkBtn">Salin Link View-Only</button>
+        <button type="button" id="openAccountBtn">Akun & Akses</button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" title="Ganti Tema">🌓</button>
       </div>
     </header>
 
@@ -572,16 +572,16 @@
     </section>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="sesi">Sesi Main</button>
-      <button class="tab-btn" data-tab="kas">Kas Badminton</button>
-      <button class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
+      <button type="button" class="tab-btn active" data-tab="sesi">Sesi Main</button>
+      <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
+      <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
     </nav>
 
     <!-- TAB 1: SESI MAIN -->
     <main id="tab-sesi" class="card">
       <div class="card-header">
         <div class="card-title">Input Sesi Hari Ini</div>
-        <button class="edit-only" id="addPlayerQuickBtn">+ Tambah Orang</button>
+        <button type="button" class="edit-only" id="addPlayerQuickBtn">+ Tambah Orang</button>
       </div>
 
       <div class="controls-bar edit-only">
@@ -592,9 +592,9 @@
         <div class="field">
           <label>Beli Box Kok</label>
           <div class="box-stepper-box">
-            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(-1)" title="Kurangi box">−</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(-1)" title="Kurangi box">−</button>
             <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
-            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(1)" title="Tambah box">+</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(1)" title="Tambah box">+</button>
           </div>
         </div>
         <div class="field">
@@ -614,7 +614,7 @@
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" style="min-width: 170px;" />
             <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" style="width: 135px;" />
-            <button id="addExtraBtn">+ Biaya</button>
+            <button type="button" id="addExtraBtn">+ Biaya</button>
           </div>
         </div>
         <div class="extra-list" id="extraList"></div>
@@ -623,8 +623,8 @@
       <div class="footer-save-bar edit-only">
         <div id="sessionSummaryNote" style="font-size: 0.88rem; color: var(--muted);"></div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button id="resetSessionBtn" class="danger">Reset Sesi</button>
-          <button id="finishSessionBtn" class="primary">Selesai & Simpan ke Kas</button>
+          <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
+          <button type="button" id="finishSessionBtn" class="primary">Selesai & Simpan ke Kas</button>
         </div>
       </div>
 
@@ -646,7 +646,7 @@
             <option value="in">Pemasukan</option>
             <option value="out">Pengeluaran</option>
           </select>
-          <button id="addManualLedgerBtn" class="primary">+ Catat</button>
+          <button type="button" id="addManualLedgerBtn" class="primary">+ Catat</button>
         </div>
       </div>
       <div class="ledger-groups" id="ledgerList"></div>
@@ -672,9 +672,9 @@
 
       <div class="edit-only" style="display: flex; gap: 8px; flex-wrap: wrap;">
         <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." style="flex: 1; min-width: 180px;" />
-        <button id="addPlayerSettingBtn" class="primary">Tambah Pemain</button>
-        <button id="exportJsonBtn">Export JSON</button>
-        <button id="importJsonBtn">Import JSON</button>
+        <button type="button" id="addPlayerSettingBtn" class="primary">Tambah Pemain</button>
+        <button type="button" id="exportJsonBtn">Export JSON</button>
+        <button type="button" id="importJsonBtn">Import JSON</button>
         <input type="file" id="importJsonFile" accept=".json" class="hidden" />
       </div>
 
@@ -687,7 +687,7 @@
     <div class="modal">
       <div class="card-header">
         <div class="card-title">Akun, Role & Pengelola Master</div>
-        <button id="closeAccountBtn" class="icon-btn">✕</button>
+        <button type="button" id="closeAccountBtn" class="icon-btn">✕</button>
       </div>
       <p style="font-size: 0.82rem; color: var(--muted); line-height: 1.45;">
         Pakai <strong>Username/Kode + PIN</strong> (tanpa wajib Gmail). Akun <strong>Master</strong> bisa mengelola akun tertaut dan mengatur izin <strong>Bisa Edit</strong> atau <strong>Lihat Saja</strong>.
@@ -705,8 +705,8 @@
       </div>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button id="loginAccountBtn" class="primary">Masuk Akun</button>
-        <button id="logoutAccountBtn">Keluar (Mode View)</button>
+        <button type="button" id="loginAccountBtn" class="primary">Masuk Akun</button>
+        <button type="button" id="logoutAccountBtn">Keluar (Mode View)</button>
       </div>
 
       <div class="card" style="background: var(--surface-2); padding: 12px; gap: 10px;">
@@ -722,7 +722,7 @@
               <option value="viewer">Lihat Saja</option>
               <option value="editor">Bisa Edit</option>
             </select>
-            <button id="addSubAccountBtn" class="primary">+ Tautkan</button>
+            <button type="button" id="addSubAccountBtn" class="primary">+ Tautkan</button>
           </div>
           <div class="linked-accounts-list" id="linkedAccountsList"></div>
         </div>
@@ -734,7 +734,7 @@
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button id="saveFirebaseBtn" class="primary">Simpan & Sync Cloud</button>
+        <button type="button" id="saveFirebaseBtn" class="primary">Simpan & Sync Cloud</button>
       </div>
     </div>
   </div>
@@ -742,7 +742,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v8";
+    const STORAGE_KEY = "badminton_kas_kok_pro_v9";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
@@ -821,7 +821,9 @@
 
     let state = loadState();
     let isPushing = false;
+    let lastInteractionAt = 0;
     let lastRenderedSnapshot = "";
+    let pushDebounceTimer = null;
 
     function loadState() {
       try {
@@ -866,6 +868,13 @@
         };
       }
       return null;
+    }
+
+    function schedulePushToFirebase() {
+      if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => {
+        pushToFirebase(false);
+      }, 450);
     }
 
     async function pushToFirebase(showNotice = false) {
@@ -945,6 +954,8 @@
 
     async function pullFromFirebase(showNotice = false, silentAuto = false) {
       if (isPushing || !navigator.onLine) return;
+      if (silentAuto && Date.now() - lastInteractionAt < 4000) return;
+
       const activeEl = document.activeElement;
       if (silentAuto && activeEl && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
         return;
@@ -997,13 +1008,15 @@
     }
 
     function saveState(syncCloud = true) {
-      state.lastUpdatedAt = Date.now();
+      const now = Date.now();
+      state.lastUpdatedAt = now;
+      lastInteractionAt = now;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       renderAll();
       if (syncCloud && canEdit()) {
-        pushToFirebase(false);
+        schedulePushToFirebase();
       }
     }
 
@@ -1067,15 +1080,15 @@
             <div class="player-sub">${formatIDR(subtotal)}</div>
           </div>
           <div class="stepper ${editable ? "" : "locked"}">
-            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
             <span class="stepper-count">${p.cocks}</span>
-            <button class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
           </div>
           <label class="paid-toggle ${editable ? "" : "locked"}" title="Tandai lunas">
             <input type="checkbox" ${p.paid ? "checked" : ""} onchange="togglePaid('${p.id}', this.checked)" />
             <span>Lunas</span>
           </label>
-          ${editable ? `<button class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
+          ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
         `;
         frag.appendChild(row);
       });
@@ -1094,7 +1107,7 @@
         div.className = "extra-row";
         div.innerHTML = `
           <span><strong>${escapeHtml(ex.desc)}</strong> • ${formatIDR(ex.amount)}</span>
-          <button class="danger icon-btn" onclick="removeExtra(${idx})" title="Hapus biaya">✕</button>
+          <button type="button" class="danger icon-btn" onclick="removeExtra(${idx})" title="Hapus biaya">✕</button>
         `;
         frag.appendChild(div);
       });
@@ -1179,7 +1192,7 @@
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
                 <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
-                ${editable ? `<button class="danger icon-btn" onclick="deleteLedger(${item._idx})" title="Hapus transaksi">✕</button>` : ""}
+                ${editable ? `<button type="button" class="danger icon-btn" onclick="deleteLedger(${item._idx})" title="Hapus transaksi">✕</button>` : ""}
               </div>
             </div>
           `;
@@ -1210,7 +1223,7 @@
         row.className = "extra-row";
         row.innerHTML = `
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
-          ${editable ? `<button class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : ""}
+          ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : ""}
         `;
         frag.appendChild(row);
       });
@@ -1250,7 +1263,7 @@
               <option value="viewer" ${acc.role === "viewer" ? "selected" : ""}>Lihat Saja</option>
               <option value="editor" ${acc.role === "editor" ? "selected" : ""}>Bisa Edit</option>
             </select>
-            <button class="danger icon-btn" onclick="deleteLinkedAccount(${idx})" title="Hapus akun tertaut">✕</button>
+            <button type="button" class="danger icon-btn" onclick="deleteLinkedAccount(${idx})" title="Hapus akun tertaut">✕</button>
           </div>
         `;
         frag.appendChild(row);
@@ -1295,13 +1308,30 @@
       const p = state.players.find((item) => item.id === id);
       if (!p) return;
       p.cocks = Math.max(0, Number(p.cocks || 0) + Number(delta || 0));
-      saveState(true);
+      const now = Date.now();
+      state.lastUpdatedAt = now;
+      lastInteractionAt = now;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderStats();
+      renderPlayers();
+      lastRenderedSnapshot = getDataSnapshot(state);
+      schedulePushToFirebase();
     };
 
     window.changeBoxes = function (delta) {
       if (!canEdit()) return;
       state.session.boxesBought = Math.max(0, Number(state.session.boxesBought || 0) + Number(delta || 0));
-      saveState(true);
+      const now = Date.now();
+      state.lastUpdatedAt = now;
+      lastInteractionAt = now;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderStats();
+      lastRenderedSnapshot = getDataSnapshot(state);
+      schedulePushToFirebase();
     };
 
     window.togglePaid = function (id, checked) {
@@ -1633,7 +1663,9 @@
 
     document.getElementById("saveFirebaseBtn").addEventListener("click", () => {
       state.firebaseConfig = document.getElementById("firebaseConfigInput").value.trim();
-      state.lastUpdatedAt = Date.now();
+      const now = Date.now();
+      state.lastUpdatedAt = now;
+      lastInteractionAt = now;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
