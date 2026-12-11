@@ -93,6 +93,7 @@
       padding: 10px 12px;
       outline: none;
       transition: all 0.15s ease;
+      width: 100%;
     }
 
     button {
@@ -130,6 +131,7 @@
       height: 36px;
       padding: 0;
       font-size: 1.05rem;
+      flex-shrink: 0;
     }
 
     .tabs {
@@ -153,7 +155,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* 4 kotak 2 kolom x 2 baris */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -205,27 +206,39 @@
       font-weight: 700;
     }
 
-    .quick-add-bar {
-      display: flex;
+    /* Grid simetris penuh kiri-kanan */
+    .sym-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sym-grid-2 .span-full {
+      grid-column: 1 / -1;
+    }
+
+    .quick-add-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
       gap: 8px;
-      flex-wrap: wrap;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
+      width: 100%;
     }
 
-    .controls-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 10px;
-      align-items: center;
+    .quick-add-grid button {
+      width: auto;
+      white-space: nowrap;
     }
 
     .field {
       display: flex;
       flex-direction: column;
       gap: 5px;
+      width: 100%;
     }
 
     .field label {
@@ -241,7 +254,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 4px 8px;
-      height: 40px;
+      height: 42px;
+      width: 100%;
     }
 
     .checkbox-row {
@@ -254,7 +268,9 @@
       border-radius: 10px;
       cursor: pointer;
       user-select: none;
-      height: 40px;
+      height: 42px;
+      width: 100%;
+      font-size: 0.85rem;
     }
 
     .checkbox-row input[type="checkbox"] {
@@ -346,35 +362,9 @@
       border-radius: 10px;
       padding: 10px 12px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    /* 6 tab navigasi simetris penuh kiri-kanan dan rata tengah di buku kas */
-    .kas-subtabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-    }
-
-    .kas-subtab-btn {
-      width: 100%;
-      padding: 10px 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      text-align: center;
-      justify-content: center;
-    }
-
-    .kas-subtab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
     }
 
     details.ledger-dropdown {
@@ -495,7 +485,6 @@
       gap: 8px;
     }
 
-    /* Sticky bar bawah layar agar Reset Sesi & Simpan & Share selalu muncul */
     .sticky-bottom-bar {
       position: fixed;
       left: 0;
@@ -672,17 +661,6 @@
       gap: 8px;
     }
 
-    .sym-actions-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      width: 100%;
-    }
-
-    .sym-actions-grid .span-full {
-      grid-column: 1 / -1;
-    }
-
     .toast {
       position: fixed;
       bottom: 74px;
@@ -759,20 +737,9 @@
         <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
       </div>
 
-      <div class="card" style="background: var(--surface-2); padding: 14px;">
-        <div class="card-header">
-          <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" style="min-width: 170px;" />
-            <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" style="width: 135px;" />
-            <button type="button" id="addExtraBtn">+ Biaya</button>
-          </div>
-        </div>
-        <div class="extra-list" id="extraList"></div>
-      </div>
-
-      <div class="controls-bar">
-        <div class="field">
+      <!-- Tanggal Main penuh kiri-kanan + Beli Box Kok & Kas Kantor 2 kolom simetris -->
+      <div class="sym-grid-2">
+        <div class="field span-full">
           <label for="sessionDate">Tanggal Main</label>
           <input type="date" id="sessionDate" />
         </div>
@@ -788,45 +755,61 @@
           <label>Jatah Kas Kantor</label>
           <label class="checkbox-row" for="officeFundCheckbox">
             <input type="checkbox" id="officeFundCheckbox" />
-            <span id="officeFundLabel">Masukkan Kas Kantor (Rp250.000)</span>
+            <span id="officeFundLabel">Kas Kantor (Rp250.000)</span>
           </label>
         </div>
       </div>
 
-      <div class="quick-add-bar">
-        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru lalu klik + Tambah Orang..." style="flex: 1; min-width: 190px;" />
-        <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah Orang</button>
+      <div class="quick-add-grid">
+        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru..." />
+        <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah</button>
       </div>
 
       <div class="player-list" id="playerList"></div>
+
+      <!-- Biaya Lain-Lain turun ke bawah -->
+      <div class="card" style="background: var(--surface-2); padding: 14px;">
+        <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
+        <div class="sym-grid-2">
+          <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" />
+          <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" />
+          <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Biaya</button>
+        </div>
+        <div class="extra-list" id="extraList"></div>
+      </div>
     </main>
 
     <!-- TAB 2: KAS BADMINTON -->
     <section id="tab-kas" class="card hidden">
       <div class="card-header">
         <div class="card-title">Buku Kas Badminton</div>
-        <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
       </div>
 
-      <!-- 6 Tab Navigasi Simetris Penuh Kiri-Kanan & Rata Tengah -->
-      <div class="kas-subtabs">
-        <button type="button" class="kas-subtab-btn active" data-kas-filter="all">Semua</button>
-        <button type="button" class="kas-subtab-btn" data-kas-filter="in">Masuk</button>
-        <button type="button" class="kas-subtab-btn" data-kas-filter="out">Keluar</button>
-        <button type="button" class="kas-subtab-btn" data-kas-filter="patungan">Patungan</button>
-        <button type="button" class="kas-subtab-btn" data-kas-filter="belum">Belum Bayar</button>
-        <button type="button" class="kas-subtab-btn" data-kas-filter="lunas">Lunas</button>
+      <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
+
+      <!-- Foto 2: Dropdown Filter agar rapi -->
+      <div class="field">
+        <label for="kasFilterSelect">Filter Kategori Kas</label>
+        <select id="kasFilterSelect">
+          <option value="all">Semua Transaksi</option>
+          <option value="in">Pemasukan</option>
+          <option value="out">Pengeluaran</option>
+          <option value="patungan">Patungan Main</option>
+          <option value="belum">Ada yang Belum Bayar</option>
+          <option value="lunas">Sudah Lunas Semua</option>
+        </select>
       </div>
 
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <!-- Foto 3: Form Catat Manual Full Kiri-Kanan Simetris -->
+      <div class="sym-grid-2">
         <input type="date" id="manualLedgerDate" />
-        <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 160px;" />
-        <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 130px;" />
+        <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
+        <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
         <select id="manualLedgerType">
           <option value="in">Pemasukan</option>
           <option value="out">Pengeluaran</option>
         </select>
-        <button type="button" id="addManualLedgerBtn" class="primary">+ Catat</button>
+        <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Catat</button>
       </div>
 
       <div class="ledger-groups" id="ledgerList"></div>
@@ -835,7 +818,7 @@
     <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
     <section id="tab-pengaturan" class="card hidden">
       <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
-      <div class="controls-bar">
+      <div class="sym-grid-2">
         <div class="field">
           <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
           <input type="number" id="pricePerCockInput" min="0" step="500" />
@@ -844,15 +827,15 @@
           <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
           <input type="number" id="boxPriceInput" min="0" step="1000" />
         </div>
-        <div class="field">
+        <div class="field span-full">
           <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
           <input type="number" id="officeFundAmountInput" min="0" step="5000" />
         </div>
       </div>
 
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." style="flex: 1; min-width: 180px;" />
-        <button type="button" id="addPlayerSettingBtn" class="primary">Tambah Pemain</button>
+      <div class="quick-add-grid">
+        <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
+        <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
       </div>
 
       <div id="managePlayersList" class="extra-list"></div>
@@ -867,7 +850,7 @@
     </div>
   </div>
 
-  <!-- DRAWER GARIS TIGA (TEMA, EXPORT/IMPORT JSON, RIWAYAT, RESET) -->
+  <!-- DRAWER GARIS TIGA -->
   <div class="drawer-backdrop" id="menuDrawer">
     <div class="drawer-panel">
       <div class="card-header">
@@ -877,7 +860,7 @@
 
       <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
         <div class="card-title" style="font-size: 0.95rem;">Tampilan & Backup JSON</div>
-        <div class="sym-actions-grid">
+        <div class="sym-grid-2">
           <button type="button" id="themeToggleBtn" class="span-full">Ganti Tema (Gelap / Terang)</button>
           <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
           <button type="button" id="importJsonBtn">Import JSON</button>
@@ -909,7 +892,7 @@
       <div class="rekap-sheet" id="rekapSheet">
         <div class="rekap-top">
           <div>
-            <div style="font-weight:700;font-size:1rem;">KAS BADMINTON HARIAN</div>
+            <div style="font-weight:700;font-size:1rem;">KAS BADMINTON</div>
             <div id="rekapDateText" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">-</div>
           </div>
           <span class="badge badge-in" id="rekapCockBadge">0 Kok</span>
@@ -946,7 +929,7 @@
         </div>
       </div>
 
-      <div class="sym-actions-grid">
+      <div class="sym-grid-2">
         <button type="button" id="shareWaBtn" class="primary span-full">Share</button>
         <button type="button" id="copyRekapTextBtn">Salin Teks</button>
         <button type="button" id="downloadRekapTxtBtn">Download .TXT</button>
@@ -958,7 +941,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v4";
+    const STORAGE_KEY = "badminton_kas_local_v5";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
@@ -1068,13 +1051,6 @@
       });
     }
 
-    function applyKasSubtabUI() {
-      const filter = state.kasFilter || "all";
-      document.querySelectorAll(".kas-subtab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.kasFilter === filter);
-      });
-    }
-
     function getSaldoKas() {
       return state.ledger.reduce((acc, item) => {
         return item.type === "in" ? acc + Number(item.amount) : acc - Number(item.amount);
@@ -1101,14 +1077,13 @@
 
       document.getElementById("boxCountDisplay").textContent = `${Number(state.session.boxesBought || 0)} Box`;
       document.getElementById("officeFundLabel").textContent =
-        `Masukkan Kas Kantor (${formatIDR(state.settings.officeFundAmount)})`;
+        `Kas Kantor (${formatIDR(state.settings.officeFundAmount)})`;
 
       const officeIn = state.session.includeOfficeFund ? Number(state.settings.officeFundAmount || 0) : 0;
       document.getElementById("sessionSummaryNote").textContent =
         `Masuk: ${formatIDR(totalPatungan + officeIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
     }
 
-    // Pemain yang mengisi kok (cocks > 0) otomatis di atas, yang tidak mengisi kok turun ke bawah
     function getSortedPlayers() {
       const list = [...state.players];
       list.sort((a, b) => {
@@ -1212,8 +1187,8 @@
     }
 
     function renderLedger() {
-      applyKasSubtabUI();
       const filter = state.kasFilter || "all";
+      document.getElementById("kasFilterSelect").value = filter;
       const container = document.getElementById("ledgerList");
       if (!state.ledger.length) {
         container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
@@ -1396,7 +1371,7 @@
         : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
     }
 
-    // Titik dua (:) disusun lurus rata menggunakan padding spasi pada label
+    // Foto 1: Tanggal tepat di bawah judul KAS BADMINTON & titik dua lurus presisi di monospace WA
     function formatRekapPlainText(info) {
       const mainLines = info.playersSource.length
         ? info.playersSource.map((a, i) => `${i + 1}. ${a.name} — ${a.cocks} kok (${formatIDR(a.amount)}) [${a.paid ? "Lunas" : "Belum"}]`)
@@ -1407,25 +1382,26 @@
         : ["- Semua sudah lunas"];
 
       return [
-        `KAS BADMINTON — ${info.fullDate}`,
-        `--------------------------------`,
+        `*KAS BADMINTON*`,
+        `${info.fullDate}`,
+        "```",
         `Kas Awal       : ${formatIDR(info.kasAwal)}`,
         `Pemasukan      : ${formatIDR(info.dayIn)}`,
         `Pengeluaran    : ${formatIDR(info.dayOut)}`,
         `Sisa Kas Akhir : ${formatIDR(info.sisaKas)}`,
         `Jumlah Kok     : ${info.totalCocks} Kok`,
-        ``,
-        `SIAPA AJA YANG MAIN:`,
+        "```",
+        `*SIAPA AJA YANG MAIN:*`,
         ...mainLines,
         ``,
-        `SIAPA AJA YANG BELUM BAYAR:`,
+        `*SIAPA AJA YANG BELUM BAYAR:*`,
         ...unpaidLines
       ].join("\n");
     }
 
     function shareToWhatsApp(info) {
       const text = formatRekapPlainText(info);
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const waUrl = `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(text)}`;
       const win = window.open(waUrl, "_blank", "noopener,noreferrer");
       if (!win) {
         window.location.href = waUrl;
@@ -1439,7 +1415,7 @@
       const mainCount = Math.max(1, info.playersSource.length);
       const unpaidCount = Math.max(1, info.belumBayar.length);
       const rowBlock = Math.max(mainCount, unpaidCount);
-      const height = 260 + rowBlock * 32;
+      const height = 275 + rowBlock * 32;
       canvas.width = width;
       canvas.height = height;
 
@@ -1452,18 +1428,22 @@
       ctx.strokeRect(18, 18, width - 36, height - 36);
 
       ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 22px sans-serif";
-      ctx.fillText(`REKAP KAS • ${info.fullDate}`, 38, 60);
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("KAS BADMINTON", 38, 56);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "16px sans-serif";
+      ctx.fillText(info.fullDate, 38, 82);
 
       ctx.fillStyle = "#10b981";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText(`Jumlah Kok: ${info.totalCocks} Kok`, 38, 92);
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(`Jumlah Kok: ${info.totalCocks} Kok`, 38, 108);
 
       const boxes = [
-        { label: "KAS AWAL", val: formatIDR(info.kasAwal), x: 38, y: 112, color: "#f8fafc" },
-        { label: "PEMASUKAN", val: formatIDR(info.dayIn), x: 392, y: 112, color: "#10b981" },
-        { label: "PENGELUARAN", val: formatIDR(info.dayOut), x: 38, y: 176, color: "#ef4444" },
-        { label: "SISA KAS AKHIR", val: formatIDR(info.sisaKas), x: 392, y: 176, color: "#38bdf8" }
+        { label: "KAS AWAL", val: formatIDR(info.kasAwal), x: 38, y: 126, color: "#f8fafc" },
+        { label: "PEMASUKAN", val: formatIDR(info.dayIn), x: 392, y: 126, color: "#10b981" },
+        { label: "PENGELUARAN", val: formatIDR(info.dayOut), x: 38, y: 190, color: "#ef4444" },
+        { label: "SISA KAS AKHIR", val: formatIDR(info.sisaKas), x: 392, y: 190, color: "#38bdf8" }
       ];
 
       boxes.forEach((b) => {
@@ -1477,7 +1457,7 @@
         ctx.fillText(b.val, b.x + 14, b.y + 42);
       });
 
-      const listY = 248;
+      const listY = 262;
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(38, listY, 330, height - listY - 34);
       ctx.fillRect(392, listY, 330, height - listY - 34);
@@ -1604,12 +1584,10 @@
       downloadRekapCanvasPng(info);
     });
 
-    document.querySelectorAll(".kas-subtab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.kasFilter = btn.dataset.kasFilter || "all";
-        saveLocal();
-        renderLedger();
-      });
+    document.getElementById("kasFilterSelect").addEventListener("change", (e) => {
+      state.kasFilter = e.target.value || "all";
+      saveLocal();
+      renderLedger();
     });
 
     document.getElementById("quickPlayerAddBtn").addEventListener("click", () => {
