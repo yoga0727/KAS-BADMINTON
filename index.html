@@ -143,7 +143,6 @@
       letter-spacing: -0.01em;
     }
 
-    /* Titik indikator kecil tanpa teks di bar atas: hijau = aktif/tersimpan, oranye = proses/offline */
     .sync-dot {
       width: 10px;
       height: 10px;
@@ -744,6 +743,33 @@
       font-size: 1rem;
     }
 
+    .rekap-flow-cols {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .rekap-flow-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rekap-flow-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px dashed var(--border);
+    }
+
     .rekap-cols {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -799,7 +825,7 @@
     }
 
     @media (max-width: 760px) {
-      .rekap-grid, .rekap-cols {
+      .rekap-grid, .rekap-flow-cols, .rekap-cols {
         grid-template-columns: 1fr;
       }
       .player-list {
@@ -949,7 +975,7 @@
 
           <div class="sym-grid-2">
             <input type="date" id="manualLedgerDate" />
-            <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
+            <input type="text" id="manualLedgerDesc" placeholder="Catatan manual (mis. Sedekah, Mineral, Baju)..." />
             <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
             <select id="manualLedgerType">
               <option value="in">Pemasukan</option>
@@ -1065,6 +1091,25 @@
             <div class="rekap-box">
               <span>Total Pengeluaran</span>
               <strong id="rekapKeluar" style="color:var(--danger);">Rp0</strong>
+            </div>
+          </div>
+
+          <div class="rekap-flow-cols">
+            <div class="rekap-flow-box">
+              <div class="rekap-col-title" style="color:var(--accent);">Rincian Pemasukan</div>
+              <div id="rekapPemasukanDetail" style="display:flex;flex-direction:column;gap:5px;"></div>
+              <div class="rekap-flow-total">
+                <span>Total Pemasukan</span>
+                <span id="rekapTotalMasukDetail" style="color:var(--accent);">Rp0</span>
+              </div>
+            </div>
+            <div class="rekap-flow-box">
+              <div class="rekap-col-title" style="color:var(--danger);">Rincian Pengeluaran</div>
+              <div id="rekapPengeluaranDetail" style="display:flex;flex-direction:column;gap:5px;"></div>
+              <div class="rekap-flow-total">
+                <span>Total Pengeluaran</span>
+                <span id="rekapTotalKeluarDetail" style="color:var(--danger);">Rp0</span>
+              </div>
             </div>
           </div>
 
@@ -1621,12 +1666,26 @@
       `).join("");
     }
 
+    function normalizeIncomeLabel(desc) {
+      const clean = String(desc || "Pemasukan").trim();
+      if (/^patungan\s+main/i.test(clean)) return clean.replace(/^patungan\s+main/i, "Penjualan kok");
+      return clean || "Pemasukan";
+    }
+
+    function normalizeExpenseLabel(desc) {
+      const clean = String(desc || "Pengeluaran").trim();
+      if (/^beli\s+kok/i.test(clean)) return clean;
+      return clean || "Pengeluaran";
+    }
+
     function buildDailySummary(dateStr) {
       const targetDate = dateStr || todayISO();
       let kasAwal = 0;
       let dayIn = 0;
       let dayOut = 0;
       const dayAttendees = [];
+      const incomeItems = [];
+      const expenseItems = [];
 
       state.ledger.forEach((item) => {
         const amt = Number(item.amount || 0);
@@ -1634,8 +1693,19 @@
         if (d < targetDate) {
           kasAwal += item.type === "in" ? amt : -amt;
         } else if (d === targetDate) {
-          if (item.type === "in") dayIn += amt;
-          else dayOut += amt;
+          if (item.type === "in") {
+            dayIn += amt;
+            incomeItems.push({
+              label: normalizeIncomeLabel(item.desc),
+              amount: amt
+            });
+          } else {
+            dayOut += amt;
+            expenseItems.push({
+              label: normalizeExpenseLabel(item.desc),
+              amount: amt
+            });
+          }
           if (Array.isArray(item.attendees) && item.attendees.length) {
             item.attendees.forEach((a) => dayAttendees.push(a));
           }
@@ -1664,6 +1734,8 @@
         dayOut,
         sisaKas,
         totalCocks,
+        incomeItems,
+        expenseItems,
         playersSource,
         belumBayar
       };
@@ -1679,6 +1751,28 @@
       document.getElementById("rekapSisaKas").textContent = formatIDR(info.sisaKas);
       document.getElementById("rekapMasuk").textContent = formatIDR(info.dayIn);
       document.getElementById("rekapKeluar").textContent = formatIDR(info.dayOut);
+
+      const inDetailEl = document.getElementById("rekapPemasukanDetail");
+      inDetailEl.innerHTML = info.incomeItems.length
+        ? info.incomeItems.map((it) => `
+            <div class="rekap-item">
+              <span>${escapeHtml(it.label)}</span>
+              <strong style="color:var(--accent);">${formatIDR(it.amount)}</strong>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.8rem;color:var(--muted);">- Tidak ada pemasukan</div>`;
+      document.getElementById("rekapTotalMasukDetail").textContent = formatIDR(info.dayIn);
+
+      const outDetailEl = document.getElementById("rekapPengeluaranDetail");
+      outDetailEl.innerHTML = info.expenseItems.length
+        ? info.expenseItems.map((it) => `
+            <div class="rekap-item">
+              <span>${escapeHtml(it.label)}</span>
+              <strong style="color:var(--danger);">${formatIDR(it.amount)}</strong>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.8rem;color:var(--muted);">- Tidak ada pengeluaran</div>`;
+      document.getElementById("rekapTotalKeluarDetail").textContent = formatIDR(info.dayOut);
 
       const mainEl = document.getElementById("rekapMainList");
       mainEl.innerHTML = info.playersSource.length
@@ -1707,6 +1801,14 @@
         ? window.location.href
         : APP_URL;
 
+      const incomeLines = info.incomeItems.length
+        ? info.incomeItems.map((it, i) => `${i + 1}. ${it.label} — ${formatIDR(it.amount)}`)
+        : ["- Tidak ada pemasukan"];
+
+      const expenseLines = info.expenseItems.length
+        ? info.expenseItems.map((it, i) => `${i + 1}. ${it.label} — ${formatIDR(it.amount)}`)
+        : ["- Tidak ada pengeluaran"];
+
       const mainLines = info.playersSource.length
         ? info.playersSource.map((a, i) => `${i + 1}. ${a.name} — ${a.cocks} kok (${formatIDR(a.amount)}) [${a.paid ? "Lunas" : "Belum"}]`)
         : ["- Belum ada data pemain main"];
@@ -1726,6 +1828,14 @@
         `Sisa Kas Akhir : ${formatIDR(info.sisaKas)}`,
         `Jumlah Kok     : ${info.totalCocks} Kok`,
         "```",
+        sep,
+        `*PEMASUKAN:*`,
+        ...incomeLines,
+        `Total Pemasukan: ${formatIDR(info.dayIn)}`,
+        sep,
+        `*PENGELUARAN:*`,
+        ...expenseLines,
+        `Total Pengeluaran: ${formatIDR(info.dayOut)}`,
         sep,
         `*SIAPA AJA YANG MAIN:*`,
         ...mainLines,
@@ -1751,10 +1861,13 @@
     function downloadRekapCanvasPng(info) {
       const canvas = document.createElement("canvas");
       const width = 760;
-      const mainCount = Math.max(1, info.playersSource.length);
-      const unpaidCount = Math.max(1, info.belumBayar.length);
-      const rowBlock = Math.max(mainCount, unpaidCount);
-      const height = 275 + rowBlock * 32;
+      const flowRows = Math.max(1, info.incomeItems.length, info.expenseItems.length);
+      const playerRows = Math.max(1, info.playersSource.length, info.belumBayar.length);
+      const flowStartY = 262;
+      const flowHeight = 58 + flowRows * 24;
+      const playerStartY = flowStartY + flowHeight + 16;
+      const playerHeight = 58 + playerRows * 26;
+      const height = playerStartY + playerHeight + 24;
       canvas.width = width;
       canvas.height = height;
 
@@ -1796,34 +1909,73 @@
         ctx.fillText(b.val, b.x + 14, b.y + 42);
       });
 
-      const listY = 262;
+      // Pemasukan & Pengeluaran terpisah sebelum Siapa Aja yang Main
       ctx.fillStyle = "#1e293b";
-      ctx.fillRect(38, listY, 330, height - listY - 34);
-      ctx.fillRect(392, listY, 330, height - listY - 34);
+      ctx.fillRect(38, flowStartY, 330, flowHeight);
+      ctx.fillRect(392, flowStartY, 330, flowHeight);
+
+      ctx.fillStyle = "#10b981";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText("PEMASUKAN", 52, flowStartY + 24);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillText("PENGELUARAN", 406, flowStartY + 24);
+
+      ctx.font = "13px sans-serif";
+      if (!info.incomeItems.length) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("- Tidak ada pemasukan", 52, flowStartY + 48);
+      } else {
+        info.incomeItems.forEach((it, idx) => {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(`${idx + 1}. ${it.label}: ${formatIDR(it.amount)}`, 52, flowStartY + 48 + idx * 22);
+        });
+      }
+      ctx.fillStyle = "#10b981";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(`Total Pemasukan: ${formatIDR(info.dayIn)}`, 52, flowStartY + flowHeight - 12);
+
+      ctx.font = "13px sans-serif";
+      if (!info.expenseItems.length) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("- Tidak ada pengeluaran", 406, flowStartY + 48);
+      } else {
+        info.expenseItems.forEach((it, idx) => {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(`${idx + 1}. ${it.label}: ${formatIDR(it.amount)}`, 406, flowStartY + 48 + idx * 22);
+        });
+      }
+      ctx.fillStyle = "#ef4444";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(`Total Pengeluaran: ${formatIDR(info.dayOut)}`, 406, flowStartY + flowHeight - 12);
+
+      // Siapa Aja yang Main & Belum Bayar
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(38, playerStartY, 330, playerHeight);
+      ctx.fillRect(392, playerStartY, 330, playerHeight);
 
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 15px sans-serif";
-      ctx.fillText("SIAPA AJA YANG MAIN", 52, listY + 24);
-      ctx.fillText("SIAPA AJA YANG BELUM BAYAR", 406, listY + 24);
+      ctx.fillText("SIAPA AJA YANG MAIN", 52, playerStartY + 24);
+      ctx.fillText("SIAPA AJA YANG BELUM BAYAR", 406, playerStartY + 24);
 
       ctx.font = "14px sans-serif";
       if (!info.playersSource.length) {
         ctx.fillStyle = "#94a3b8";
-        ctx.fillText("- Belum ada data", 52, listY + 52);
+        ctx.fillText("- Belum ada data", 52, playerStartY + 52);
       } else {
         info.playersSource.forEach((a, idx) => {
           ctx.fillStyle = "#f8fafc";
-          ctx.fillText(`${idx + 1}. ${a.name} (${a.cocks} kok) - ${formatIDR(a.amount)}`, 52, listY + 52 + idx * 26);
+          ctx.fillText(`${idx + 1}. ${a.name} (${a.cocks} kok) - ${formatIDR(a.amount)}`, 52, playerStartY + 52 + idx * 26);
         });
       }
 
       if (!info.belumBayar.length) {
         ctx.fillStyle = "#10b981";
-        ctx.fillText("- Semua sudah lunas", 406, listY + 52);
+        ctx.fillText("- Semua sudah lunas", 406, playerStartY + 52);
       } else {
         info.belumBayar.forEach((a, idx) => {
           ctx.fillStyle = "#fbbf24";
-          ctx.fillText(`${idx + 1}. ${a.name} - ${formatIDR(a.amount)}`, 406, listY + 52 + idx * 26);
+          ctx.fillText(`${idx + 1}. ${a.name} - ${formatIDR(a.amount)}`, 406, playerStartY + 52 + idx * 26);
         });
       }
 
@@ -2106,13 +2258,13 @@
       const totalOut = boxCost + extrasCost;
 
       if (officeFund > 0) {
-        state.ledger.push({ date, desc: "Kas Kantor", type: "in", amount: officeFund });
+        state.ledger.push({ date, desc: "Kas kantor", type: "in", amount: officeFund });
       }
       if (patungan > 0) {
-        state.ledger.push({ date, desc: `Patungan Main (${totalCocks} kok)`, type: "in", amount: patungan, attendees });
+        state.ledger.push({ date, desc: `Patungan main (${totalCocks} kok)`, type: "in", amount: patungan, attendees });
       }
       if (boxCost > 0) {
-        state.ledger.push({ date, desc: `Beli Kok (${state.session.boxesBought} box)`, type: "out", amount: boxCost });
+        state.ledger.push({ date, desc: `Beli kok (${state.session.boxesBought} box)`, type: "out", amount: boxCost });
       }
       state.session.extras.forEach((ex) => {
         state.ledger.push({ date, desc: ex.desc, type: "out", amount: Number(ex.amount) });
