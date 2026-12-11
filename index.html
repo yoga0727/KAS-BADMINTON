@@ -51,16 +51,20 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* LAYAR LOGIN */
-    .login-screen {
+    /* MODAL LOGIN ADMIN */
+    .login-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: rgba(0, 0, 0, 0.65);
       z-index: 200;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
+    }
+
+    .login-modal-backdrop.open {
+      display: flex;
     }
 
     .login-card {
@@ -143,6 +147,33 @@
       letter-spacing: -0.01em;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .role-badge.viewer {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .role-badge.admin {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
     .sync-dot {
       width: 10px;
       height: 10px;
@@ -185,8 +216,13 @@
       text-align: center;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       border-color: var(--accent);
+    }
+
+    button:disabled, input:disabled, select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -195,7 +231,7 @@
       color: #ffffff;
     }
 
-    button.primary:hover {
+    button.primary:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
@@ -334,11 +370,6 @@
       border-radius: 10px;
       height: 44px;
       padding: 0 12px;
-      cursor: pointer;
-    }
-
-    .date-picker-box:hover {
-      border-color: var(--accent);
     }
 
     .date-display-center {
@@ -355,6 +386,10 @@
       opacity: 0;
       cursor: pointer;
       height: 100%;
+    }
+
+    .date-native-overlay:disabled {
+      cursor: not-allowed;
     }
 
     .box-stepper-box {
@@ -824,11 +859,14 @@
   </style>
 </head>
 <body>
-  <!-- LAYAR LOGIN -->
-  <div id="loginScreen" class="login-screen">
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="loginModal" class="login-modal-backdrop">
     <form id="loginForm" class="login-card" autocomplete="off">
-      <div class="login-title">Kas Badminton!</div>
-      <div class="login-sub">Masuk untuk sinkronisasi data kas antar perangkat</div>
+      <div class="card-header" style="padding:0;gap:6px;">
+        <div class="login-title" style="flex:1;">Login Admin</div>
+        <button type="button" id="closeLoginModalBtn" class="icon-btn" title="Tutup">✕</button>
+      </div>
+      <div class="login-sub">Masuk admin untuk mengedit kas, kok, dan pengaturan</div>
 
       <div id="loginErrorBox" class="login-error hidden">ID atau Password salah</div>
 
@@ -847,12 +885,12 @@
         <span>Auto login di perangkat ini</span>
       </label>
 
-      <button type="submit" id="loginSubmitBtn" class="primary">Masuk</button>
+      <button type="submit" id="loginSubmitBtn" class="primary">Masuk Admin</button>
     </form>
   </div>
 
   <!-- KONTEN APLIKASI UTAMA -->
-  <div id="appWrapper" class="hidden">
+  <div id="appWrapper">
     <header>
       <div class="header-inner">
         <div class="brand-left">
@@ -861,7 +899,10 @@
             <h1>Kas Badminton!</h1>
           </div>
         </div>
-        <span id="cloudSyncDot" class="sync-dot" aria-hidden="true"></span>
+        <div class="header-right">
+          <span id="roleBadge" class="role-badge viewer">Mode Viewer</span>
+          <span id="cloudSyncDot" class="sync-dot" aria-hidden="true"></span>
+        </div>
       </div>
     </header>
 
@@ -1027,8 +1068,9 @@
             <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
             <button type="button" id="importJsonBtn">Import JSON</button>
             <input type="file" id="importJsonFile" accept=".json" class="hidden" />
-            <button type="button" id="logoutBtn">Keluar Akun (Logout)</button>
-            <button type="button" id="factoryResetBtn" class="danger">Reset Semua Data</button>
+            <button type="button" id="openLoginBtn" class="primary span-full">Login Admin</button>
+            <button type="button" id="logoutBtn" class="hidden span-full">Keluar Admin (Mode Viewer)</button>
+            <button type="button" id="factoryResetBtn" class="danger span-full">Reset Semua Data</button>
           </div>
         </div>
 
@@ -1144,24 +1186,24 @@
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy",
-  "Aris",
-  "Asep Dikdik",
-  "Darwin",
-  "Dea",
-  "Decky",
-  "Fajar lokal",
-  "Fajar bm",
-  "Fredi",
-  "Hadirin",
-  "Nabil",
-  "Padlan",
-  "Totong",
-  "Wahyudin",
-  "Yadi"
+      "Aris",
+      "Asep Dikdik",
+      "Darwin",
+      "Dea",
+      "Decky",
+      "Fajar lokal",
+      "Fajar bm",
+      "Fredi",
+      "Hadirin",
+      "Nabil",
+      "Padlan",
+      "Totong",
+      "Wahyudin",
+      "Yadi"
     ];
 
-    let isAuthenticated = false;
-    let unsubscribeCloud = null;
+    let isAdmin = localStorage.getItem(AUTH_LOCAL_KEY) === "1";
+    let cloudStarted = false;
     let lastSyncedJson = "";
 
     function todayISO() {
@@ -1273,21 +1315,24 @@
       };
     }
 
-    async function pushToCloud() {
-      if (!isAuthenticated) return;
-      const payload = getCloudPayload();
-      const comparable = JSON.stringify({
-        settings: payload.settings,
-        players: payload.players,
-        session: payload.session,
-        sessionsHistory: payload.sessionsHistory,
-        ledger: payload.ledger
+    function serializeDataOnly(source) {
+      return JSON.stringify({
+        settings: source.settings,
+        players: source.players,
+        session: source.session,
+        sessionsHistory: source.sessionsHistory,
+        ledger: source.ledger
       });
-      if (comparable === lastSyncedJson) return;
-      lastSyncedJson = comparable;
+    }
+
+    async function pushToCloud() {
+      if (!isAdmin) return;
+      const payload = getCloudPayload();
+      const comparable = serializeDataOnly(payload);
       setSyncDot(true);
       try {
         await setDoc(CLOUD_DOC_REF, payload);
+        lastSyncedJson = comparable;
         setSyncDot(false);
       } catch (err) {
         console.error(err);
@@ -1295,28 +1340,29 @@
       }
     }
 
+    function applyRemoteSnapshot(remote) {
+      const merged = mergeWithDefaults({
+        ...remote,
+        theme: state.theme,
+        activeTab: state.activeTab,
+        kasFilter: state.kasFilter
+      });
+      lastSyncedJson = serializeDataOnly(merged);
+      state = merged;
+      saveLocal();
+      renderAll();
+      setSyncDot(false);
+    }
+
     async function startCloudSync() {
+      if (cloudStarted) return;
+      cloudStarted = true;
       setSyncDot(true);
       try {
         const snap = await getDoc(CLOUD_DOC_REF);
         if (snap.exists()) {
-          const remote = snap.data();
-          state = mergeWithDefaults({
-            ...remote,
-            theme: state.theme,
-            activeTab: state.activeTab,
-            kasFilter: state.kasFilter
-          });
-          lastSyncedJson = JSON.stringify({
-            settings: state.settings,
-            players: state.players,
-            session: state.session,
-            sessionsHistory: state.sessionsHistory,
-            ledger: state.ledger
-          });
-          saveLocal();
-          renderAll();
-        } else {
+          applyRemoteSnapshot(snap.data());
+        } else if (isAdmin) {
           await pushToCloud();
         }
         setSyncDot(false);
@@ -1325,68 +1371,66 @@
         setSyncDot(true);
       }
 
-      if (unsubscribeCloud) unsubscribeCloud();
-      unsubscribeCloud = onSnapshot(CLOUD_DOC_REF, (docSnap) => {
-        if (!docSnap.exists()) return;
-        const remote = docSnap.data();
-        const merged = mergeWithDefaults({
-          ...remote,
-          theme: state.theme,
-          activeTab: state.activeTab,
-          kasFilter: state.kasFilter
-        });
-        const comparable = JSON.stringify({
-          settings: merged.settings,
-          players: merged.players,
-          session: merged.session,
-          sessionsHistory: merged.sessionsHistory,
-          ledger: merged.ledger
-        });
-        if (comparable === lastSyncedJson) return;
-        lastSyncedJson = comparable;
-        state = merged;
-        saveLocal();
-        renderAll();
-        setSyncDot(false);
-      });
+      onSnapshot(
+        CLOUD_DOC_REF,
+        (docSnap) => {
+          if (!docSnap.exists()) return;
+          applyRemoteSnapshot(docSnap.data());
+        },
+        (err) => {
+          console.error(err);
+          setSyncDot(true);
+        }
+      );
     }
 
     function commit(syncCloud = true) {
       saveLocal();
       renderAll();
-      if (syncCloud) {
+      if (syncCloud && isAdmin) {
         pushToCloud();
       }
     }
 
-    function enterApp(rememberDevice) {
-      isAuthenticated = true;
+    const loginModal = document.getElementById("loginModal");
+
+    function openLoginModal() {
+      menuDrawer.classList.remove("open");
+      document.getElementById("loginUserId").value = "";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginErrorBox").classList.add("hidden");
+      loginModal.classList.add("open");
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.remove("open");
+    }
+
+    function enterAdminMode(rememberDevice) {
+      isAdmin = true;
       if (rememberDevice) {
         localStorage.setItem(AUTH_LOCAL_KEY, "1");
       } else {
         localStorage.removeItem(AUTH_LOCAL_KEY);
       }
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appWrapper").classList.remove("hidden");
+      closeLoginModal();
       renderAll();
-      startCloudSync();
+      pushToCloud();
     }
 
-    function logoutApp() {
-      isAuthenticated = false;
+    function logoutAdminMode() {
+      isAdmin = false;
       localStorage.removeItem(AUTH_LOCAL_KEY);
-      if (unsubscribeCloud) {
-        unsubscribeCloud();
-        unsubscribeCloud = null;
-      }
       menuDrawer.classList.remove("open");
-      document.getElementById("appWrapper").classList.add("hidden");
-      document.getElementById("loginUserId").value = "";
-      document.getElementById("loginPassword").value = "";
-      document.getElementById("loginErrorBox").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
-      showToast("Berhasil keluar akun");
+      renderAll();
+      showToast("Kembali ke Mode Viewer");
     }
+
+    document.getElementById("openLoginBtn").addEventListener("click", openLoginModal);
+    document.getElementById("closeLoginModalBtn").addEventListener("click", closeLoginModal);
+    loginModal.addEventListener("click", (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1397,14 +1441,56 @@
 
       if (uid === ADMIN_ID && pwd === ADMIN_PASS) {
         errBox.classList.add("hidden");
-        enterApp(remember);
-        showToast("Login berhasil!");
+        enterAdminMode(remember);
+        showToast("Mode Admin aktif!");
       } else {
         errBox.classList.remove("hidden");
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", logoutApp);
+    document.getElementById("logoutBtn").addEventListener("click", logoutAdminMode);
+
+    function applyRolePermissions() {
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = isAdmin ? "Mode Admin" : "Mode Viewer";
+      badge.className = "role-badge " + (isAdmin ? "admin" : "viewer");
+
+      document.getElementById("openLoginBtn").classList.toggle("hidden", isAdmin);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
+
+      const editControlIds = [
+        "sessionDate",
+        "officeFundCheckbox",
+        "quickPlayerNameInput",
+        "quickPlayerAddBtn",
+        "extraDescInput",
+        "extraAmountInput",
+        "addExtraBtn",
+        "manualLedgerDate",
+        "manualLedgerDesc",
+        "manualLedgerAmount",
+        "manualLedgerType",
+        "addManualLedgerBtn",
+        "pricePerCockInput",
+        "boxPriceInput",
+        "officeFundAmountInput",
+        "newPlayerNameInput",
+        "addPlayerSettingBtn",
+        "resetSessionBtn",
+        "finishSessionBtn",
+        "importJsonBtn",
+        "factoryResetBtn"
+      ];
+
+      editControlIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !isAdmin;
+      });
+
+      document.querySelectorAll("[data-box-delta], [data-cock-id], [data-paid-id], [data-del-player], [data-del-extra], [data-del-ledger]").forEach((el) => {
+        el.disabled = !isAdmin;
+      });
+    }
 
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
@@ -1989,9 +2075,11 @@
       renderHistory();
       renderLedger();
       renderManagePlayers();
+      applyRolePermissions();
     }
 
     function addPlayerByName(rawName) {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       const name = String(rawName || "").trim();
       if (!name) return showToast("Isi nama pemain dulu");
       state.players.push({
@@ -2007,6 +2095,7 @@
     const menuDrawer = document.getElementById("menuDrawer");
     document.getElementById("openMenuBtn").addEventListener("click", () => {
       renderHistory();
+      applyRolePermissions();
       menuDrawer.classList.add("open");
     });
     document.getElementById("closeMenuBtn").addEventListener("click", () => menuDrawer.classList.remove("open"));
@@ -2080,6 +2169,7 @@
     });
 
     document.getElementById("tab-sesi").addEventListener("click", (e) => {
+      if (!isAdmin) return;
       const boxBtn = e.target.closest("[data-box-delta]");
       if (boxBtn) {
         const delta = Number(boxBtn.getAttribute("data-box-delta"));
@@ -2113,6 +2203,7 @@
     });
 
     document.getElementById("playerList").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       const paidInput = e.target.closest("[data-paid-id]");
       if (!paidInput) return;
       const p = state.players.find((item) => item.id === paidInput.getAttribute("data-paid-id"));
@@ -2122,6 +2213,7 @@
     });
 
     document.getElementById("ledgerList").addEventListener("click", (e) => {
+      if (!isAdmin) return;
       const delLedgerBtn = e.target.closest("[data-del-ledger]");
       if (!delLedgerBtn) return;
       state.ledger.splice(Number(delLedgerBtn.getAttribute("data-del-ledger")), 1);
@@ -2129,6 +2221,7 @@
     });
 
     document.getElementById("managePlayersList").addEventListener("click", (e) => {
+      if (!isAdmin) return;
       const delBtn = e.target.closest("[data-del-player]");
       if (!delBtn) return;
       const pid = delBtn.getAttribute("data-del-player");
@@ -2170,17 +2263,20 @@
     });
 
     document.getElementById("sessionDate").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       state.session.date = e.target.value || todayISO();
       document.getElementById("manualLedgerDate").value = state.session.date;
       commit();
     });
 
     document.getElementById("officeFundCheckbox").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       state.session.includeOfficeFund = e.target.checked;
       commit();
     });
 
     document.getElementById("addExtraBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       const desc = document.getElementById("extraDescInput").value.trim();
       const amount = Number(document.getElementById("extraAmountInput").value || 0);
       if (!desc || amount <= 0) return showToast("Isi keterangan & nominal biaya");
@@ -2197,21 +2293,25 @@
     });
 
     document.getElementById("pricePerCockInput").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       state.settings.pricePerCock = Math.max(0, Number(e.target.value || 0));
       commit();
     });
 
     document.getElementById("boxPriceInput").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       state.settings.boxPrice = Math.max(0, Number(e.target.value || 0));
       commit();
     });
 
     document.getElementById("officeFundAmountInput").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       state.settings.officeFundAmount = Math.max(0, Number(e.target.value || 0));
       commit();
     });
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       state.players.forEach((p) => { p.cocks = 0; p.paid = false; });
       state.session.boxesBought = 1;
       state.session.includeOfficeFund = false;
@@ -2221,6 +2321,7 @@
     });
 
     document.getElementById("finishSessionBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       const date = state.session.date || todayISO();
       const attendees = state.players
         .filter((p) => Number(p.cocks || 0) > 0)
@@ -2272,6 +2373,7 @@
     });
 
     document.getElementById("addManualLedgerBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       const date = document.getElementById("manualLedgerDate").value || todayISO();
       const desc = document.getElementById("manualLedgerDesc").value.trim() || "Catatan Kas";
       const amount = Number(document.getElementById("manualLedgerAmount").value || 0);
@@ -2295,10 +2397,12 @@
     });
 
     document.getElementById("importJsonBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       document.getElementById("importJsonFile").click();
     });
 
     document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      if (!isAdmin) return;
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2316,6 +2420,7 @@
     });
 
     document.getElementById("factoryResetBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       if (!confirm("Reset semua data kas, riwayat sesi, dan pengaturan ke awal?")) return;
       state = createInitialState();
       commit();
@@ -2323,10 +2428,8 @@
       showToast("Semua data direset");
     });
 
-    document.documentElement.setAttribute("data-theme", state.theme || "dark");
-    if (localStorage.getItem(AUTH_LOCAL_KEY) === "1") {
-      enterApp(true);
-    }
+    renderAll();
+    startCloudSync();
   </script>
 </body>
 </html>
