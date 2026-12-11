@@ -999,7 +999,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v9";
+    const STORAGE_KEY = "badminton_kas_local_v10";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
@@ -1143,15 +1143,11 @@
         `Masuk: ${formatIDR(totalPatungan + officeIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
     }
 
+    /* Foto 1: Yang main naik ke atas, urutan antar pemain tetap sesuai daftar, yang belum main di bawah */
     function getSortedPlayers() {
-      const list = [...state.players];
-      list.sort((a, b) => {
-        const aActive = Number(a.cocks || 0) > 0 ? 1 : 0;
-        const bActive = Number(b.cocks || 0) > 0 ? 1 : 0;
-        if (bActive !== aActive) return bActive - aActive;
-        return Number(b.cocks || 0) - Number(a.cocks || 0);
-      });
-      return list;
+      const playing = state.players.filter((p) => Number(p.cocks || 0) > 0);
+      const notPlaying = state.players.filter((p) => Number(p.cocks || 0) <= 0);
+      return [...playing, ...notPlaying];
     }
 
     function renderPlayers() {
@@ -1431,7 +1427,6 @@
         : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
     }
 
-    /* Titik dua (:) rata presisi dari atas ke bawah dengan blok kode WA, pembatas di tiap poin, dan link di paling bawah */
     function formatRekapPlainText(info) {
       const sep = "----------------------------------------";
       const liveLink = (window.location && window.location.href && window.location.href.startsWith("http"))
