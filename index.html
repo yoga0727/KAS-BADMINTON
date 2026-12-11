@@ -542,7 +542,7 @@
     <header>
       <div class="brand">
         <h1>Badminton Kas & Kok</h1>
-        <p id="accountStatusText">Project: kas-badminton-97723 • Klik + langsung update</p>
+        <p id="accountStatusText">Project: kas-badminton-97723 • v11</p>
       </div>
       <div class="header-actions">
         <button type="button" id="syncNowBtn">Sync Cloud</button>
@@ -592,9 +592,9 @@
         <div class="field">
           <label>Beli Box Kok</label>
           <div class="box-stepper-box">
-            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(-1)" title="Kurangi box">−</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
             <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
-            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeBoxes(1)" title="Tambah box">+</button>
+            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
           </div>
         </div>
         <div class="field">
@@ -742,7 +742,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v10";
+    const STORAGE_KEY = "badminton_kas_kok_pro_v11";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
@@ -866,12 +866,6 @@
         const base = cfg.databaseURL.replace(/\/$/, "");
         return { kind: "rtdb", url: `${base}/badminton_kas/${roomKey}.json` };
       }
-      if (cfg.projectId) {
-        return {
-          kind: "firestore",
-          url: `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/badminton_kas/${roomKey}`
-        };
-      }
       return null;
     }
 
@@ -890,15 +884,13 @@
       try {
         const ts = Number(state.lastUpdatedAt || Date.now());
         const payload = { updatedAt: ts, data: state };
-        if (target.kind === "rtdb") {
-          const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
-          const res = await fetch(target.url + authQuery, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error("RTDB HTTP " + res.status);
-        }
+        const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
+        const res = await fetch(target.url + authQuery, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("RTDB HTTP " + res.status);
         if (showNotice) showToast("Tersinkron ke Firebase Realtime DB");
       } catch {
         if (showNotice) showToast("Gagal sync cloud (cek Rules & koneksi)");
@@ -918,7 +910,7 @@
 
       const cfg = parseFirebaseConfig();
       const target = cfg ? getCloudDocPath(cfg) : null;
-      if (!target || target.kind !== "rtdb") return;
+      if (!target) return;
       try {
         const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
         const res = await fetch(target.url + authQuery, { cache: "no-store" });
@@ -1026,15 +1018,15 @@
               <div class="player-sub" data-role="sub">${formatIDR(subtotal)}</div>
             </div>
             <div class="stepper ${editable ? "" : "locked"}">
-              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="-1" title="Kurangi kok">−</button>
               <span class="stepper-count" data-role="count">${p.cocks}</span>
-              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="1" title="Tambah kok">+</button>
             </div>
             <label class="paid-toggle ${editable ? "" : "locked"}" title="Tandai lunas">
-              <input type="checkbox" ${p.paid ? "checked" : ""} onchange="togglePaid('${p.id}', this.checked)" />
+              <input type="checkbox" data-paid-id="${p.id}" ${p.paid ? "checked" : ""} />
               <span>Lunas</span>
             </label>
-            ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
+            ${editable ? `<button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>` : `<span></span>`}
           </div>
         `;
       }).join("");
@@ -1049,7 +1041,7 @@
       list.innerHTML = state.session.extras.map((ex, idx) => `
         <div class="extra-row">
           <span><strong>${escapeHtml(ex.desc)}</strong> • ${formatIDR(ex.amount)}</span>
-          <button type="button" class="danger icon-btn" onclick="removeExtra(${idx})" title="Hapus biaya">✕</button>
+          <button type="button" class="danger icon-btn" data-del-extra="${idx}" title="Hapus biaya">✕</button>
         </div>
       `).join("");
     }
@@ -1127,7 +1119,7 @@
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
                 <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
-                ${editable ? `<button type="button" class="danger icon-btn" onclick="deleteLedger(${item._idx})" title="Hapus transaksi">✕</button>` : ""}
+                ${editable ? `<button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>` : ""}
               </div>
             </div>
           `;
@@ -1154,7 +1146,7 @@
       list.innerHTML = state.players.map((p, idx) => `
         <div class="extra-row">
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
-          ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : ""}
+          ${editable ? `<button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>` : ""}
         </div>
       `).join("");
     }
@@ -1167,7 +1159,7 @@
 
       document.getElementById("viewModeBanner").classList.toggle("hidden", !forcedViewParam);
       document.getElementById("accountStatusText").textContent =
-        `Akun: ${user} (${roleLabel}) • Klik + langsung update`;
+        `Akun: ${user} (${roleLabel}) • v11`;
 
       document.querySelectorAll(".edit-only").forEach((el) => {
         el.classList.toggle("locked", !editable);
@@ -1185,11 +1177,11 @@
             <span style="font-size:0.78rem;color:var(--muted);margin-left:6px;">PIN: ${escapeHtml(acc.pin)}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <select onchange="changeLinkedRole(${idx}, this.value)">
+            <select data-linked-role="${idx}">
               <option value="viewer" ${acc.role === "viewer" ? "selected" : ""}>Lihat Saja</option>
               <option value="editor" ${acc.role === "editor" ? "selected" : ""}>Bisa Edit</option>
             </select>
-            <button type="button" class="danger icon-btn" onclick="deleteLinkedAccount(${idx})" title="Hapus akun tertaut">✕</button>
+            <button type="button" class="danger icon-btn" data-del-linked="${idx}" title="Hapus akun tertaut">✕</button>
           </div>
         </div>
       `).join("");
@@ -1225,7 +1217,7 @@
       }[m]));
     }
 
-    window.changeCocks = function (id, delta) {
+    function applyCockDelta(id, delta) {
       if (!canEdit()) return;
       const p = state.players.find((item) => item.id === id);
       if (!p) return;
@@ -1246,9 +1238,9 @@
       }
       renderStats();
       schedulePushToFirebase();
-    };
+    }
 
-    window.changeBoxes = function (delta) {
+    function applyBoxDelta(delta) {
       if (!canEdit()) return;
       const nextBoxes = Math.max(0, Number(state.session.boxesBought || 0) + Number(delta || 0));
       state.session.boxesBought = nextBoxes;
@@ -1261,49 +1253,79 @@
       document.getElementById("boxCountDisplay").textContent = `${nextBoxes} Box`;
       renderStats();
       schedulePushToFirebase();
-    };
+    }
 
-    window.togglePaid = function (id, checked) {
-      if (!canEdit()) return;
-      const p = state.players.find((item) => item.id === id);
+    document.getElementById("tab-sesi").addEventListener("click", (e) => {
+      const boxBtn = e.target.closest("[data-box-delta]");
+      if (boxBtn) {
+        applyBoxDelta(Number(boxBtn.getAttribute("data-box-delta")));
+        return;
+      }
+      const cockBtn = e.target.closest("[data-cock-id]");
+      if (cockBtn) {
+        applyCockDelta(cockBtn.getAttribute("data-cock-id"), Number(cockBtn.getAttribute("data-cock-delta")));
+        return;
+      }
+      const delPlayerBtn = e.target.closest("[data-del-player]");
+      if (delPlayerBtn) {
+        if (!canEdit()) return;
+        const pid = delPlayerBtn.getAttribute("data-del-player");
+        state.players = state.players.filter((p) => p.id !== pid);
+        saveState(true);
+        showToast("Nama dihapus");
+        return;
+      }
+      const delExtraBtn = e.target.closest("[data-del-extra]");
+      if (delExtraBtn) {
+        if (!canEdit()) return;
+        state.session.extras.splice(Number(delExtraBtn.getAttribute("data-del-extra")), 1);
+        saveState(true);
+      }
+    });
+
+    document.getElementById("playerList").addEventListener("change", (e) => {
+      const paidInput = e.target.closest("[data-paid-id]");
+      if (!paidInput || !canEdit()) return;
+      const p = state.players.find((item) => item.id === paidInput.getAttribute("data-paid-id"));
       if (!p) return;
-      p.paid = checked;
+      p.paid = paidInput.checked;
       saveState(true);
-    };
+    });
 
-    window.removeExtra = function (idx) {
-      if (!canEdit()) return;
-      state.session.extras.splice(idx, 1);
+    document.getElementById("ledgerList").addEventListener("click", (e) => {
+      const delLedgerBtn = e.target.closest("[data-del-ledger]");
+      if (!delLedgerBtn || !canEdit()) return;
+      state.ledger.splice(Number(delLedgerBtn.getAttribute("data-del-ledger")), 1);
       saveState(true);
-    };
+    });
 
-    window.deleteLedger = function (idx) {
-      if (!canEdit()) return;
-      state.ledger.splice(idx, 1);
-      saveState(true);
-    };
-
-    window.deletePlayer = function (id) {
-      if (!canEdit()) return;
-      state.players = state.players.filter((p) => p.id !== id);
+    document.getElementById("managePlayersList").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-del-player]");
+      if (!delBtn || !canEdit()) return;
+      const pid = delBtn.getAttribute("data-del-player");
+      state.players = state.players.filter((p) => p.id !== pid);
       saveState(true);
       showToast("Nama dihapus");
-    };
+    });
 
-    window.changeLinkedRole = function (idx, role) {
-      if (state.auth?.currentRole !== "master") return;
-      if (!state.linkedAccounts[idx]) return;
-      state.linkedAccounts[idx].role = role;
-      saveState(true);
-      showToast("Izin akun diperbarui");
-    };
+    document.getElementById("linkedAccountsList").addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-linked-role]");
+      if (!sel || state.auth?.currentRole !== "master") return;
+      const idx = Number(sel.getAttribute("data-linked-role"));
+      if (state.linkedAccounts[idx]) {
+        state.linkedAccounts[idx].role = sel.value;
+        saveState(true);
+        showToast("Izin akun diperbarui");
+      }
+    });
 
-    window.deleteLinkedAccount = function (idx) {
-      if (state.auth?.currentRole !== "master") return;
-      state.linkedAccounts.splice(idx, 1);
+    document.getElementById("linkedAccountsList").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-del-linked]");
+      if (!delBtn || state.auth?.currentRole !== "master") return;
+      state.linkedAccounts.splice(Number(delBtn.getAttribute("data-del-linked")), 1);
       saveState(true);
       showToast("Akun tertaut dihapus");
-    };
+    });
 
     function addPlayerByName(rawName) {
       if (!canEdit()) return;
