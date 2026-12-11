@@ -209,6 +209,16 @@
       font-weight: 700;
     }
 
+    .quick-add-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
     .controls-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
@@ -542,7 +552,7 @@
     <header>
       <div class="brand">
         <h1>Badminton Kas & Kok</h1>
-        <p id="accountStatusText">Project: kas-badminton-97723 • v11</p>
+        <p id="accountStatusText">Project: kas-badminton-97723 • v12</p>
       </div>
       <div class="header-actions">
         <button type="button" id="syncNowBtn">Sync Cloud</button>
@@ -581,7 +591,11 @@
     <main id="tab-sesi" class="card">
       <div class="card-header">
         <div class="card-title">Input Sesi Hari Ini</div>
-        <button type="button" class="edit-only" id="addPlayerQuickBtn">+ Tambah Orang</button>
+      </div>
+
+      <div class="quick-add-bar edit-only">
+        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru lalu klik + Tambah..." style="flex: 1; min-width: 190px;" />
+        <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah Orang</button>
       </div>
 
       <div class="controls-bar edit-only">
@@ -742,7 +756,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v11";
+    const STORAGE_KEY = "badminton_kas_kok_pro_v12";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
@@ -951,7 +965,7 @@
       return role === "master" || role === "editor";
     }
 
-    function saveState(syncCloud = true) {
+    function commitLocalChange(syncCloud = true) {
       const now = Date.now();
       state.lastUpdatedAt = now;
       lastInteractionAt = now;
@@ -1159,7 +1173,7 @@
 
       document.getElementById("viewModeBanner").classList.toggle("hidden", !forcedViewParam);
       document.getElementById("accountStatusText").textContent =
-        `Akun: ${user} (${roleLabel}) • v11`;
+        `Akun: ${user} (${roleLabel}) • v12`;
 
       document.querySelectorAll(".edit-only").forEach((el) => {
         el.classList.toggle("locked", !editable);
@@ -1255,6 +1269,34 @@
       schedulePushToFirebase();
     }
 
+    function addPlayerByName(rawName) {
+      if (!canEdit()) return showToast("Mode Lihat Saja: masuk akun edit dulu");
+      const name = String(rawName || "").trim();
+      if (!name) return showToast("Isi nama pemain dulu");
+      state.players.push({
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        cocks: 0,
+        paid: false
+      });
+      commitLocalChange(true);
+      showToast(`${name} langsung ditambahkan`);
+    }
+
+    document.getElementById("quickPlayerAddBtn").addEventListener("click", () => {
+      const input = document.getElementById("quickPlayerNameInput");
+      addPlayerByName(input.value);
+      input.value = "";
+    });
+
+    document.getElementById("quickPlayerNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addPlayerByName(e.target.value);
+        e.target.value = "";
+      }
+    });
+
     document.getElementById("tab-sesi").addEventListener("click", (e) => {
       const boxBtn = e.target.closest("[data-box-delta]");
       if (boxBtn) {
@@ -1271,7 +1313,7 @@
         if (!canEdit()) return;
         const pid = delPlayerBtn.getAttribute("data-del-player");
         state.players = state.players.filter((p) => p.id !== pid);
-        saveState(true);
+        commitLocalChange(true);
         showToast("Nama dihapus");
         return;
       }
@@ -1279,7 +1321,7 @@
       if (delExtraBtn) {
         if (!canEdit()) return;
         state.session.extras.splice(Number(delExtraBtn.getAttribute("data-del-extra")), 1);
-        saveState(true);
+        commitLocalChange(true);
       }
     });
 
@@ -1289,14 +1331,14 @@
       const p = state.players.find((item) => item.id === paidInput.getAttribute("data-paid-id"));
       if (!p) return;
       p.paid = paidInput.checked;
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("ledgerList").addEventListener("click", (e) => {
       const delLedgerBtn = e.target.closest("[data-del-ledger]");
       if (!delLedgerBtn || !canEdit()) return;
       state.ledger.splice(Number(delLedgerBtn.getAttribute("data-del-ledger")), 1);
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("managePlayersList").addEventListener("click", (e) => {
@@ -1304,7 +1346,7 @@
       if (!delBtn || !canEdit()) return;
       const pid = delBtn.getAttribute("data-del-player");
       state.players = state.players.filter((p) => p.id !== pid);
-      saveState(true);
+      commitLocalChange(true);
       showToast("Nama dihapus");
     });
 
@@ -1314,7 +1356,7 @@
       const idx = Number(sel.getAttribute("data-linked-role"));
       if (state.linkedAccounts[idx]) {
         state.linkedAccounts[idx].role = sel.value;
-        saveState(true);
+        commitLocalChange(true);
         showToast("Izin akun diperbarui");
       }
     });
@@ -1323,23 +1365,9 @@
       const delBtn = e.target.closest("[data-del-linked]");
       if (!delBtn || state.auth?.currentRole !== "master") return;
       state.linkedAccounts.splice(Number(delBtn.getAttribute("data-del-linked")), 1);
-      saveState(true);
+      commitLocalChange(true);
       showToast("Akun tertaut dihapus");
     });
-
-    function addPlayerByName(rawName) {
-      if (!canEdit()) return;
-      const name = String(rawName || "").trim();
-      if (!name) return showToast("Isi nama pemain dulu");
-      state.players.push({
-        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-        name,
-        cocks: 0,
-        paid: false
-      });
-      saveState(true);
-      showToast(`${name} ditambahkan`);
-    }
 
     let touchStartX = 0;
     let touchStartY = 0;
@@ -1396,13 +1424,13 @@
       if (!canEdit()) return;
       state.session.date = e.target.value || todayISO();
       document.getElementById("manualLedgerDate").value = state.session.date;
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("officeFundCheckbox").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.session.includeOfficeFund = e.target.checked;
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("addExtraBtn").addEventListener("click", () => {
@@ -1413,13 +1441,7 @@
       state.session.extras.push({ desc, amount });
       document.getElementById("extraDescInput").value = "";
       document.getElementById("extraAmountInput").value = "";
-      saveState(true);
-    });
-
-    document.getElementById("addPlayerQuickBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
-      const name = prompt("Masukkan nama pemain baru:");
-      if (name) addPlayerByName(name);
+      commitLocalChange(true);
     });
 
     document.getElementById("addPlayerSettingBtn").addEventListener("click", () => {
@@ -1432,19 +1454,19 @@
     document.getElementById("pricePerCockInput").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.settings.pricePerCock = Math.max(0, Number(e.target.value || 0));
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("boxPriceInput").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.settings.boxPrice = Math.max(0, Number(e.target.value || 0));
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("officeFundAmountInput").addEventListener("change", (e) => {
       if (!canEdit()) return;
       state.settings.officeFundAmount = Math.max(0, Number(e.target.value || 0));
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
@@ -1453,7 +1475,7 @@
       state.session.boxesBought = 1;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
-      saveState(true);
+      commitLocalChange(true);
       showToast("Sesi direset");
     });
 
@@ -1503,7 +1525,7 @@
       state.session.includeOfficeFund = false;
       state.session.extras = [];
 
-      saveState(true);
+      commitLocalChange(true);
       showToast("Sesi disimpan & otomatis masuk ke Kas!");
     });
 
@@ -1517,7 +1539,7 @@
       state.ledger.push({ date, desc, type, amount });
       document.getElementById("manualLedgerDesc").value = "";
       document.getElementById("manualLedgerAmount").value = "";
-      saveState(true);
+      commitLocalChange(true);
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -1545,7 +1567,7 @@
         try {
           const imported = JSON.parse(reader.result);
           state = { ...createInitialState(), ...imported };
-          saveState(true);
+          commitLocalChange(true);
           showToast("Data JSON berhasil di-import");
         } catch {
           showToast("File JSON tidak valid");
@@ -1600,7 +1622,7 @@
       state.linkedAccounts.push({ username, pin, role });
       document.getElementById("newSubUserInput").value = "";
       document.getElementById("newSubPinInput").value = "";
-      saveState(true);
+      commitLocalChange(true);
       showToast("Akun tertaut ditambahkan");
     });
 
