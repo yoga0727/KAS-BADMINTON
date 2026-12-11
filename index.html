@@ -47,7 +47,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 16px 92px 16px;
+      padding: 0 16px 92px 16px;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
@@ -60,11 +60,15 @@
       touch-action: pan-y;
     }
 
+    /* Foto 2: Judul selalu di atas */
     header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 20px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 14px 20px;
       box-shadow: var(--shadow);
       display: flex;
       align-items: center;
@@ -206,7 +210,6 @@
       font-weight: 700;
     }
 
-    /* Grid simetris penuh kiri-kanan */
     .sym-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -244,6 +247,40 @@
     .field label {
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    /* Foto 1: Tanggal lengkap rata tengah */
+    .date-picker-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 44px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .date-picker-box:hover {
+      border-color: var(--accent);
+    }
+
+    .date-display-center {
+      width: 100%;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .date-native-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      height: 100%;
     }
 
     .box-stepper-box {
@@ -737,11 +774,13 @@
         <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
       </div>
 
-      <!-- Tanggal Main penuh kiri-kanan + Beli Box Kok & Kas Kantor 2 kolom simetris -->
       <div class="sym-grid-2">
         <div class="field span-full">
           <label for="sessionDate">Tanggal Main</label>
-          <input type="date" id="sessionDate" />
+          <div class="date-picker-box">
+            <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
+            <input type="date" id="sessionDate" class="date-native-overlay" />
+          </div>
         </div>
         <div class="field">
           <label>Beli Box Kok</label>
@@ -767,7 +806,6 @@
 
       <div class="player-list" id="playerList"></div>
 
-      <!-- Biaya Lain-Lain turun ke bawah -->
       <div class="card" style="background: var(--surface-2); padding: 14px;">
         <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
         <div class="sym-grid-2">
@@ -787,7 +825,6 @@
 
       <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
 
-      <!-- Foto 2: Dropdown Filter agar rapi -->
       <div class="field">
         <label for="kasFilterSelect">Filter Kategori Kas</label>
         <select id="kasFilterSelect">
@@ -800,7 +837,6 @@
         </select>
       </div>
 
-      <!-- Foto 3: Form Catat Manual Full Kiri-Kanan Simetris -->
       <div class="sym-grid-2">
         <input type="date" id="manualLedgerDate" />
         <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
@@ -886,7 +922,10 @@
 
       <div class="field">
         <label for="shareDateInput">Pilih Tanggal Rekap</label>
-        <input type="date" id="shareDateInput" />
+        <div class="date-picker-box">
+          <span id="shareDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
+          <input type="date" id="shareDateInput" class="date-native-overlay" />
+        </div>
       </div>
 
       <div class="rekap-sheet" id="rekapSheet">
@@ -941,7 +980,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v5";
+    const STORAGE_KEY = "badminton_kas_local_v6";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
@@ -1343,6 +1382,7 @@
     function renderShareModal(dateStr) {
       const info = buildDailySummary(dateStr);
       document.getElementById("shareDateInput").value = info.date;
+      document.getElementById("shareDateFullLabel").textContent = info.fullDate;
       document.getElementById("rekapDateText").textContent = info.fullDate;
       document.getElementById("rekapCockBadge").textContent = `${info.totalCocks} Kok`;
       document.getElementById("rekapKasAwal").textContent = formatIDR(info.kasAwal);
@@ -1371,7 +1411,6 @@
         : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
     }
 
-    // Foto 1: Tanggal tepat di bawah judul KAS BADMINTON & titik dua lurus presisi di monospace WA
     function formatRekapPlainText(info) {
       const mainLines = info.playersSource.length
         ? info.playersSource.map((a, i) => `${i + 1}. ${a.name} — ${a.cocks} kok (${formatIDR(a.amount)}) [${a.paid ? "Lunas" : "Belum"}]`)
@@ -1401,7 +1440,7 @@
 
     function shareToWhatsApp(info) {
       const text = formatRekapPlainText(info);
-      const waUrl = `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(text)}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
       const win = window.open(waUrl, "_blank", "noopener,noreferrer");
       if (!win) {
         window.location.href = waUrl;
@@ -1497,9 +1536,12 @@
 
     function renderAll() {
       document.documentElement.setAttribute("data-theme", state.theme || "dark");
-      document.getElementById("sessionDate").value = state.session.date || todayISO();
+      const currentDate = state.session.date || todayISO();
+      document.getElementById("sessionDate").value = currentDate;
+      document.getElementById("sessionDateFullLabel").textContent = formatFullIndonesianDate(currentDate);
+
       if (!document.getElementById("manualLedgerDate").value) {
-        document.getElementById("manualLedgerDate").value = state.session.date || todayISO();
+        document.getElementById("manualLedgerDate").value = currentDate;
       }
       document.getElementById("officeFundCheckbox").checked = Boolean(state.session.includeOfficeFund);
 
