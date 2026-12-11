@@ -51,7 +51,6 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Foto 1: Bar navigasi atas nempel penuh kiri kanan tanpa spasi dan tanpa sudut bulat */
     header {
       position: sticky;
       top: 0;
@@ -536,7 +535,6 @@
       gap: 8px;
     }
 
-    /* Bar bawah rata penuh kiri kanan tanpa sudut bulat, serasi dengan bar atas */
     .sticky-bottom-bar {
       position: fixed;
       left: 0;
@@ -1001,7 +999,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v8";
+    const STORAGE_KEY = "badminton_kas_local_v9";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
@@ -1433,7 +1431,7 @@
         : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
     }
 
-    /* Foto 2: Huruf standar semua, pembatas tiap poin, titik dua lurus, dan link aplikasi di paling bawah */
+    /* Titik dua (:) rata presisi dari atas ke bawah dengan blok kode WA, pembatas di tiap poin, dan link di paling bawah */
     function formatRekapPlainText(info) {
       const sep = "----------------------------------------";
       const liveLink = (window.location && window.location.href && window.location.href.startsWith("http"))
@@ -1452,11 +1450,13 @@
         `*KAS BADMINTON*`,
         `${info.fullDate}`,
         sep,
-        `Kas Awal          : ${formatIDR(info.kasAwal)}`,
+        "```",
+        `Kas Awal       : ${formatIDR(info.kasAwal)}`,
         `Pemasukan      : ${formatIDR(info.dayIn)}`,
-        `Pengeluaran     : ${formatIDR(info.dayOut)}`,
-        `Sisa Kas Akhir  : ${formatIDR(info.sisaKas)}`,
-        `Jumlah Kok       : ${info.totalCocks} Kok`,
+        `Pengeluaran    : ${formatIDR(info.dayOut)}`,
+        `Sisa Kas Akhir : ${formatIDR(info.sisaKas)}`,
+        `Jumlah Kok     : ${info.totalCocks} Kok`,
+        "```",
         sep,
         `*SIAPA AJA YANG MAIN:*`,
         ...mainLines,
