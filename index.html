@@ -384,6 +384,48 @@
       flex-shrink: 0;
     }
 
+    .rp-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      width: 100%;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .rp-input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .rp-prefix {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .rp-input-wrap input {
+      border: none;
+      background: transparent;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      min-width: 0;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rp-input-wrap input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .date-picker-box {
       position: relative;
       display: flex;
@@ -1114,15 +1156,24 @@
           <div class="sym-grid-2">
             <div class="field">
               <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
-              <input type="number" id="pricePerCockInput" min="0" step="500" />
+              <div class="rp-input-wrap">
+                <span class="rp-prefix">Rp</span>
+                <input type="text" inputmode="numeric" id="pricePerCockInput" autocomplete="off" />
+              </div>
             </div>
             <div class="field">
               <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
-              <input type="number" id="boxPriceInput" min="0" step="1000" />
+              <div class="rp-input-wrap">
+                <span class="rp-prefix">Rp</span>
+                <input type="text" inputmode="numeric" id="boxPriceInput" autocomplete="off" />
+              </div>
             </div>
             <div class="field span-full">
               <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
-              <input type="number" id="officeFundAmountInput" min="0" step="5000" />
+              <div class="rp-input-wrap">
+                <span class="rp-prefix">Rp</span>
+                <input type="text" inputmode="numeric" id="officeFundAmountInput" autocomplete="off" />
+              </div>
             </div>
           </div>
 
@@ -1328,6 +1379,15 @@
 
     function formatIDR(num) {
       return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function parseDigits(val) {
+      const digits = String(val ?? "").replace(/\D/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatThousandsId(num) {
+      return Number(num || 0).toLocaleString("id-ID");
     }
 
     function showToast(msg) {
@@ -2092,6 +2152,7 @@
       ctx.font = "bold 15px sans-serif";
       ctx.fillText("PEMASUKAN", 52, flowStartY + 24);
       ctx.fillStyle = "#ef4444";
+      ctx.font = "bold 15px sans-serif";
       ctx.fillText("PENGELUARAN", 406, flowStartY + 24);
 
       ctx.font = "13px sans-serif";
@@ -2164,9 +2225,12 @@
       }
       document.getElementById("officeFundCheckbox").checked = Boolean(state.session.includeOfficeFund);
 
-      document.getElementById("pricePerCockInput").value = state.settings.pricePerCock;
-      document.getElementById("boxPriceInput").value = state.settings.boxPrice;
-      document.getElementById("officeFundAmountInput").value = state.settings.officeFundAmount;
+      const priceEl = document.getElementById("pricePerCockInput");
+      const boxEl = document.getElementById("boxPriceInput");
+      const officeEl = document.getElementById("officeFundAmountInput");
+      if (document.activeElement !== priceEl) priceEl.value = formatThousandsId(state.settings.pricePerCock);
+      if (document.activeElement !== boxEl) boxEl.value = formatThousandsId(state.settings.boxPrice);
+      if (document.activeElement !== officeEl) officeEl.value = formatThousandsId(state.settings.officeFundAmount);
 
       applyTabUI();
       renderStats();
@@ -2418,23 +2482,38 @@
       input.value = "";
     });
 
-    document.getElementById("pricePerCockInput").addEventListener("change", (e) => {
-      if (!isAdmin) return;
-      state.settings.pricePerCock = Math.max(0, Number(e.target.value || 0));
-      commit();
-    });
+    function bindRupiahSettingInput(inputId, settingKey) {
+      const el = document.getElementById(inputId);
+      el.addEventListener("focus", () => {
+        if (!isAdmin) return;
+        const current = Number(state.settings[settingKey] || 0);
+        el.value = current ? String(current) : "";
+        el.select();
+      });
+      el.addEventListener("input", () => {
+        if (!isAdmin) return;
+        el.value = String(el.value || "").replace(/\D/g, "");
+      });
+      const commitSettingValue = () => {
+        if (!isAdmin) return;
+        const parsed = parseDigits(el.value);
+        state.settings[settingKey] = parsed;
+        el.value = formatThousandsId(parsed);
+        commit();
+      };
+      el.addEventListener("blur", commitSettingValue);
+      el.addEventListener("change", commitSettingValue);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          el.blur();
+        }
+      });
+    }
 
-    document.getElementById("boxPriceInput").addEventListener("change", (e) => {
-      if (!isAdmin) return;
-      state.settings.boxPrice = Math.max(0, Number(e.target.value || 0));
-      commit();
-    });
-
-    document.getElementById("officeFundAmountInput").addEventListener("change", (e) => {
-      if (!isAdmin) return;
-      state.settings.officeFundAmount = Math.max(0, Number(e.target.value || 0));
-      commit();
-    });
+    bindRupiahSettingInput("pricePerCockInput", "pricePerCock");
+    bindRupiahSettingInput("boxPriceInput", "boxPrice");
+    bindRupiahSettingInput("officeFundAmountInput", "officeFundAmount");
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
       if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
