@@ -542,7 +542,7 @@
     <header>
       <div class="brand">
         <h1>Badminton Kas & Kok</h1>
-        <p id="accountStatusText">Project: kas-badminton-97723 • Auto-sync tiap 15d</p>
+        <p id="accountStatusText">Project: kas-badminton-97723 • Klik + langsung update</p>
       </div>
       <div class="header-actions">
         <button type="button" id="syncNowBtn">Sync Cloud</button>
@@ -742,7 +742,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v9";
+    const STORAGE_KEY = "badminton_kas_kok_pro_v10";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
@@ -777,7 +777,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
+      setTimeout(() => el.classList.remove("show"), 1800);
     }
 
     function createInitialState() {
@@ -822,7 +822,6 @@
     let state = loadState();
     let isPushing = false;
     let lastInteractionAt = 0;
-    let lastRenderedSnapshot = "";
     let pushDebounceTimer = null;
 
     function loadState() {
@@ -842,6 +841,12 @@
       } catch {
         return createInitialState();
       }
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function parseFirebaseConfig() {
@@ -874,20 +879,17 @@
       if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
       pushDebounceTimer = setTimeout(() => {
         pushToFirebase(false);
-      }, 450);
+      }, 600);
     }
 
     async function pushToFirebase(showNotice = false) {
       const cfg = parseFirebaseConfig();
       const target = cfg ? getCloudDocPath(cfg) : null;
-      if (!target) return;
+      if (!target || !navigator.onLine) return;
       isPushing = true;
       try {
         const ts = Number(state.lastUpdatedAt || Date.now());
-        const payload = {
-          updatedAt: ts,
-          data: state
-        };
+        const payload = { updatedAt: ts, data: state };
         if (target.kind === "rtdb") {
           const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
           const res = await fetch(target.url + authQuery, {
@@ -896,19 +898,6 @@
             body: JSON.stringify(payload)
           });
           if (!res.ok) throw new Error("RTDB HTTP " + res.status);
-        } else {
-          const keyParam = cfg.apiKey ? `?key=${encodeURIComponent(cfg.apiKey)}` : "";
-          const res = await fetch(target.url + keyParam, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              fields: {
-                updatedAt: { stringValue: String(ts) },
-                stateJson: { stringValue: JSON.stringify(state) }
-              }
-            })
-          });
-          if (!res.ok) throw new Error("Firestore HTTP " + res.status);
         }
         if (showNotice) showToast("Tersinkron ke Firebase Realtime DB");
       } catch {
@@ -918,43 +907,9 @@
       }
     }
 
-    function getDataSnapshot(obj) {
-      return JSON.stringify({
-        players: obj.players,
-        session: obj.session,
-        sessionsHistory: obj.sessionsHistory,
-        ledger: obj.ledger,
-        settings: obj.settings,
-        linkedAccounts: obj.linkedAccounts
-      });
-    }
-
-    function applyIncomingCloudData(incomingData, remoteTs, showNotice) {
-      const keepConfig = state.firebaseConfig;
-      const keepAuth = state.auth;
-      const keepTab = state.activeTab;
-      const nextState = {
-        ...createInitialState(),
-        ...incomingData,
-        lastUpdatedAt: remoteTs || Date.now(),
-        firebaseConfig: keepConfig,
-        auth: keepAuth,
-        activeTab: keepTab
-      };
-      const nextSnap = getDataSnapshot(nextState);
-      state = nextState;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-      if (nextSnap !== lastRenderedSnapshot) {
-        renderAll();
-      }
-      if (showNotice) showToast("Data ditarik dari Firebase");
-    }
-
     async function pullFromFirebase(showNotice = false, silentAuto = false) {
       if (isPushing || !navigator.onLine) return;
-      if (silentAuto && Date.now() - lastInteractionAt < 4000) return;
+      if (silentAuto && Date.now() - lastInteractionAt < 6000) return;
 
       const activeEl = document.activeElement;
       if (silentAuto && activeEl && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
@@ -963,38 +918,35 @@
 
       const cfg = parseFirebaseConfig();
       const target = cfg ? getCloudDocPath(cfg) : null;
-      if (!target) return;
+      if (!target || target.kind !== "rtdb") return;
       try {
-        if (target.kind === "rtdb") {
-          const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
-          const res = await fetch(target.url + authQuery, { cache: "no-store" });
-          if (!res.ok) throw new Error("RTDB HTTP " + res.status);
-          const json = await res.json();
-          if (json && json.data) {
-            const remoteTs = Number(json.data.lastUpdatedAt || json.updatedAt || 0);
-            const localTs = Number(state.lastUpdatedAt || 0);
-            if (!silentAuto || remoteTs > localTs) {
-              applyIncomingCloudData(json.data, remoteTs, showNotice);
-            }
+        const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
+        const res = await fetch(target.url + authQuery, { cache: "no-store" });
+        if (!res.ok) throw new Error("RTDB HTTP " + res.status);
+        const json = await res.json();
+        if (json && json.data) {
+          const remoteTs = Number(json.data.lastUpdatedAt || json.updatedAt || 0);
+          const localTs = Number(state.lastUpdatedAt || 0);
+          if (!silentAuto || remoteTs > localTs) {
+            const keepConfig = state.firebaseConfig;
+            const keepAuth = state.auth;
+            const keepTab = state.activeTab;
+            state = {
+              ...createInitialState(),
+              ...json.data,
+              lastUpdatedAt: remoteTs || Date.now(),
+              firebaseConfig: keepConfig,
+              auth: keepAuth,
+              activeTab: keepTab
+            };
+            persistLocal();
+            renderAll();
+            if (showNotice) showToast("Data ditarik dari Firebase");
           } else if (showNotice) {
-            showToast("Belum ada data di cloud");
+            showToast("Data sudah paling baru");
           }
-        } else {
-          const keyParam = cfg.apiKey ? `?key=${encodeURIComponent(cfg.apiKey)}` : "";
-          const res = await fetch(target.url + keyParam, { cache: "no-store" });
-          if (!res.ok) throw new Error("Firestore HTTP " + res.status);
-          const doc = await res.json();
-          const rawStr = doc?.fields?.stateJson?.stringValue;
-          if (rawStr) {
-            const parsedCloud = JSON.parse(rawStr);
-            const remoteTs = Number(parsedCloud.lastUpdatedAt || 0);
-            const localTs = Number(state.lastUpdatedAt || 0);
-            if (!silentAuto || remoteTs > localTs) {
-              applyIncomingCloudData(parsedCloud, remoteTs, showNotice);
-            }
-          } else if (showNotice) {
-            showToast("Belum ada dokumen di Firestore");
-          }
+        } else if (showNotice) {
+          showToast("Belum ada data di cloud");
         }
       } catch {
         if (showNotice) showToast("Belum bisa ambil dari Firebase (cek Rules)");
@@ -1011,9 +963,7 @@
       const now = Date.now();
       state.lastUpdatedAt = now;
       lastInteractionAt = now;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
       renderAll();
       if (syncCloud && canEdit()) {
         schedulePushToFirebase();
@@ -1023,9 +973,7 @@
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
       state.activeTab = tabName;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
       applyTabUI();
     }
 
@@ -1069,30 +1017,27 @@
     function renderPlayers() {
       const editable = canEdit();
       const container = document.getElementById("playerList");
-      const frag = document.createDocumentFragment();
-      state.players.forEach((p) => {
-        const subtotal = p.cocks * Number(state.settings.pricePerCock || 0);
-        const row = document.createElement("div");
-        row.className = "player-row";
-        row.innerHTML = `
-          <div class="player-meta">
-            <div class="player-name">${escapeHtml(p.name)}</div>
-            <div class="player-sub">${formatIDR(subtotal)}</div>
+      container.innerHTML = state.players.map((p) => {
+        const subtotal = Number(p.cocks || 0) * Number(state.settings.pricePerCock || 0);
+        return `
+          <div class="player-row" data-player-id="${p.id}">
+            <div class="player-meta">
+              <div class="player-name">${escapeHtml(p.name)}</div>
+              <div class="player-sub" data-role="sub">${formatIDR(subtotal)}</div>
+            </div>
+            <div class="stepper ${editable ? "" : "locked"}">
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
+              <span class="stepper-count" data-role="count">${p.cocks}</span>
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
+            </div>
+            <label class="paid-toggle ${editable ? "" : "locked"}" title="Tandai lunas">
+              <input type="checkbox" ${p.paid ? "checked" : ""} onchange="togglePaid('${p.id}', this.checked)" />
+              <span>Lunas</span>
+            </label>
+            ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
           </div>
-          <div class="stepper ${editable ? "" : "locked"}">
-            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', -1)" title="Kurangi kok">−</button>
-            <span class="stepper-count">${p.cocks}</span>
-            <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" onclick="changeCocks('${p.id}', 1)" title="Tambah kok">+</button>
-          </div>
-          <label class="paid-toggle ${editable ? "" : "locked"}" title="Tandai lunas">
-            <input type="checkbox" ${p.paid ? "checked" : ""} onchange="togglePaid('${p.id}', this.checked)" />
-            <span>Lunas</span>
-          </label>
-          ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : `<span></span>`}
         `;
-        frag.appendChild(row);
-      });
-      container.replaceChildren(frag);
+      }).join("");
     }
 
     function renderExtras() {
@@ -1101,17 +1046,12 @@
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada biaya lain di sesi ini.</div>`;
         return;
       }
-      const frag = document.createDocumentFragment();
-      state.session.extras.forEach((ex, idx) => {
-        const div = document.createElement("div");
-        div.className = "extra-row";
-        div.innerHTML = `
+      list.innerHTML = state.session.extras.map((ex, idx) => `
+        <div class="extra-row">
           <span><strong>${escapeHtml(ex.desc)}</strong> • ${formatIDR(ex.amount)}</span>
           <button type="button" class="danger icon-btn" onclick="removeExtra(${idx})" title="Hapus biaya">✕</button>
-        `;
-        frag.appendChild(div);
-      });
-      list.replaceChildren(frag);
+        </div>
+      `).join("");
     }
 
     function renderHistory() {
@@ -1120,12 +1060,8 @@
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada sesi yang disimpan ke kas.</div>`;
         return;
       }
-      const frag = document.createDocumentFragment();
-      state.sessionsHistory.forEach((h) => {
+      list.innerHTML = state.sessionsHistory.map((h) => {
         const attendees = Array.isArray(h.attendees) ? h.attendees : [];
-        const details = document.createElement("details");
-        details.className = "session-dropdown";
-
         const attendeeChipsHtml = attendees.length
           ? attendees.map((a) => `
               <div class="attendee-chip">
@@ -1135,22 +1071,22 @@
             `).join("")
           : `<div style="font-size: 0.8rem; color: var(--muted);">Tidak ada pemain dengan kok terpakai di sesi ini.</div>`;
 
-        details.innerHTML = `
-          <summary>
-            <span>
-              <strong>${escapeHtml(h.date)}</strong> • ${attendees.length} orang main • ${h.totalCocks} kok • Patungan ${formatIDR(h.patungan)}
-              ${h.officeFund ? ` + Kas Kantor ${formatIDR(h.officeFund)}` : ""}
-            </span>
-            <span class="dropdown-chevron">▼ Nama Hadir (${attendees.length})</span>
-          </summary>
-          <div class="session-attendees">
-            ${attendeeChipsHtml}
-            <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Total Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
-          </div>
+        return `
+          <details class="session-dropdown">
+            <summary>
+              <span>
+                <strong>${escapeHtml(h.date)}</strong> • ${attendees.length} orang main • ${h.totalCocks} kok • Patungan ${formatIDR(h.patungan)}
+                ${h.officeFund ? ` + Kas Kantor ${formatIDR(h.officeFund)}` : ""}
+              </span>
+              <span class="dropdown-chevron">▼ Nama Hadir (${attendees.length})</span>
+            </summary>
+            <div class="session-attendees">
+              ${attendeeChipsHtml}
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Total Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
+            </div>
+          </details>
         `;
-        frag.appendChild(details);
-      });
-      list.replaceChildren(frag);
+      }).join("");
     }
 
     function renderLedger() {
@@ -1169,11 +1105,10 @@
       });
 
       let running = 0;
-      const frag = document.createDocumentFragment();
+      let html = "";
       grouped.forEach((items, dateKey) => {
         let dayIn = 0;
         let dayOut = 0;
-
         const rowsHtml = items.map((item) => {
           const amt = Number(item.amount || 0);
           if (item.type === "in") {
@@ -1198,36 +1133,30 @@
           `;
         }).join("");
 
-        const groupEl = document.createElement("div");
-        groupEl.className = "date-group";
-        groupEl.innerHTML = `
-          <div class="date-group-header">
-            <span>📅 Tanggal: ${escapeHtml(dateKey)}</span>
-            <span style="font-size: 0.82rem; font-weight: 600;">
-              Masuk: ${formatIDR(dayIn)} • Keluar: ${formatIDR(dayOut)}
-            </span>
+        html += `
+          <div class="date-group">
+            <div class="date-group-header">
+              <span>📅 Tanggal: ${escapeHtml(dateKey)}</span>
+              <span style="font-size: 0.82rem; font-weight: 600;">
+                Masuk: ${formatIDR(dayIn)} • Keluar: ${formatIDR(dayOut)}
+              </span>
+            </div>
+            <div class="date-group-body">${rowsHtml}</div>
           </div>
-          <div class="date-group-body">${rowsHtml}</div>
         `;
-        frag.appendChild(groupEl);
       });
-      container.replaceChildren(frag);
+      container.innerHTML = html;
     }
 
     function renderManagePlayers() {
       const editable = canEdit();
       const list = document.getElementById("managePlayersList");
-      const frag = document.createDocumentFragment();
-      state.players.forEach((p, idx) => {
-        const row = document.createElement("div");
-        row.className = "extra-row";
-        row.innerHTML = `
+      list.innerHTML = state.players.map((p, idx) => `
+        <div class="extra-row">
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
           ${editable ? `<button type="button" class="danger icon-btn" onclick="deletePlayer('${p.id}')" title="Hapus nama">✕</button>` : ""}
-        `;
-        frag.appendChild(row);
-      });
-      list.replaceChildren(frag);
+        </div>
+      `).join("");
     }
 
     function renderAccountAndPermissions() {
@@ -1238,7 +1167,7 @@
 
       document.getElementById("viewModeBanner").classList.toggle("hidden", !forcedViewParam);
       document.getElementById("accountStatusText").textContent =
-        `Akun: ${user} (${roleLabel}) • Auto-sync tiap 15d • Geser pindah tab`;
+        `Akun: ${user} (${roleLabel}) • Klik + langsung update`;
 
       document.querySelectorAll(".edit-only").forEach((el) => {
         el.classList.toggle("locked", !editable);
@@ -1249,11 +1178,8 @@
       document.getElementById("masterControlsBox").classList.toggle("hidden", !isMaster);
 
       const linkedList = document.getElementById("linkedAccountsList");
-      const frag = document.createDocumentFragment();
-      state.linkedAccounts.forEach((acc, idx) => {
-        const row = document.createElement("div");
-        row.className = "linked-account-item";
-        row.innerHTML = `
+      linkedList.innerHTML = state.linkedAccounts.map((acc, idx) => `
+        <div class="linked-account-item">
           <div>
             <strong>${escapeHtml(acc.username)}</strong>
             <span style="font-size:0.78rem;color:var(--muted);margin-left:6px;">PIN: ${escapeHtml(acc.pin)}</span>
@@ -1265,10 +1191,8 @@
             </select>
             <button type="button" class="danger icon-btn" onclick="deleteLinkedAccount(${idx})" title="Hapus akun tertaut">✕</button>
           </div>
-        `;
-        frag.appendChild(row);
-      });
-      linkedList.replaceChildren(frag);
+        </div>
+      `).join("");
 
       document.getElementById("firebaseConfigInput").value = state.firebaseConfig || "";
     }
@@ -1293,8 +1217,6 @@
       renderHistory();
       renderLedger();
       renderManagePlayers();
-
-      lastRenderedSnapshot = getDataSnapshot(state);
     }
 
     function escapeHtml(str) {
@@ -1307,30 +1229,37 @@
       if (!canEdit()) return;
       const p = state.players.find((item) => item.id === id);
       if (!p) return;
-      p.cocks = Math.max(0, Number(p.cocks || 0) + Number(delta || 0));
+      const nextVal = Math.max(0, Number(p.cocks || 0) + Number(delta || 0));
+      p.cocks = nextVal;
+
       const now = Date.now();
       state.lastUpdatedAt = now;
       lastInteractionAt = now;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
+
+      const row = document.querySelector(`.player-row[data-player-id="${id}"]`);
+      if (row) {
+        const countEl = row.querySelector('[data-role="count"]');
+        const subEl = row.querySelector('[data-role="sub"]');
+        if (countEl) countEl.textContent = String(nextVal);
+        if (subEl) subEl.textContent = formatIDR(nextVal * Number(state.settings.pricePerCock || 0));
+      }
       renderStats();
-      renderPlayers();
-      lastRenderedSnapshot = getDataSnapshot(state);
       schedulePushToFirebase();
     };
 
     window.changeBoxes = function (delta) {
       if (!canEdit()) return;
-      state.session.boxesBought = Math.max(0, Number(state.session.boxesBought || 0) + Number(delta || 0));
+      const nextBoxes = Math.max(0, Number(state.session.boxesBought || 0) + Number(delta || 0));
+      state.session.boxesBought = nextBoxes;
+
       const now = Date.now();
       state.lastUpdatedAt = now;
       lastInteractionAt = now;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
+
+      document.getElementById("boxCountDisplay").textContent = `${nextBoxes} Box`;
       renderStats();
-      lastRenderedSnapshot = getDataSnapshot(state);
       schedulePushToFirebase();
     };
 
@@ -1437,9 +1366,7 @@
 
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
       renderAll();
     });
 
@@ -1616,9 +1543,7 @@
 
       if (user === state.masterAccount.username && pin === state.masterAccount.pin) {
         state.auth = { currentUser: user, currentRole: "master" };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        persistLocal();
         renderAll();
         modal.classList.remove("open");
         return showToast("Masuk sebagai Akun Master");
@@ -1627,9 +1552,7 @@
       const found = state.linkedAccounts.find((a) => a.username === user && a.pin === pin);
       if (found) {
         state.auth = { currentUser: found.username, currentRole: found.role };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        persistLocal();
         renderAll();
         modal.classList.remove("open");
         return showToast(`Masuk sebagai ${found.username} (${found.role === "editor" ? "Bisa Edit" : "Lihat Saja"})`);
@@ -1640,9 +1563,7 @@
 
     document.getElementById("logoutAccountBtn").addEventListener("click", () => {
       state.auth = { currentUser: "Tamu", currentRole: "viewer" };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
       renderAll();
       modal.classList.remove("open");
       showToast("Beralih ke mode Lihat Saja");
@@ -1666,9 +1587,7 @@
       const now = Date.now();
       state.lastUpdatedAt = now;
       lastInteractionAt = now;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      persistLocal();
       renderAll();
       pushToFirebase(true);
       modal.classList.remove("open");
@@ -1676,12 +1595,6 @@
 
     renderAll();
     pullFromFirebase(false, false);
-
-    setInterval(() => {
-      if (!document.hidden) {
-        pullFromFirebase(false, true);
-      }
-    }, 15000);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
