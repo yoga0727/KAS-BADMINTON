@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Badminton Kas & Kok Pro</title>
+  <title>Badminton Kas & Kok</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -90,7 +90,7 @@
       flex-wrap: wrap;
     }
 
-    button, input, select, textarea {
+    button, input, select {
       font-size: 0.9rem;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -333,13 +333,13 @@
       cursor: pointer;
     }
 
-    .extra-list, .history-list, .ledger-groups, .linked-accounts-list {
+    .extra-list, .history-list, .ledger-groups {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .extra-row, .ledger-row, .linked-account-item {
+    .extra-row, .ledger-row {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -456,55 +456,6 @@
       color: var(--danger);
     }
 
-    .view-banner {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: var(--radius);
-      font-size: 0.85rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 540px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .edit-only.locked {
-      opacity: 0.55;
-      pointer-events: none;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -544,20 +495,15 @@
 </head>
 <body>
   <div class="app" id="swipeContainer">
-    <div class="view-banner hidden" id="viewModeBanner">
-      <span><strong>Mode Lihat Saja (View-Only):</strong> Link baca-saja untuk grup. Tidak bisa mengubah data.</span>
-      <button type="button" id="exitViewParamBtn">Masuk Akun / Edit</button>
-    </div>
-
     <header>
       <div class="brand">
         <h1>Badminton Kas & Kok</h1>
-        <p id="accountStatusText">Project: kas-badminton-97723 • v12</p>
+        <p id="saveStatusText">Auto-save otomatis ke browser (localStorage)</p>
       </div>
       <div class="header-actions">
-        <button type="button" id="syncNowBtn">Sync Cloud</button>
-        <button type="button" id="shareViewLinkBtn">Salin Link View-Only</button>
-        <button type="button" id="openAccountBtn">Akun & Akses</button>
+        <button type="button" id="exportJsonBtn">Export JSON</button>
+        <button type="button" id="importJsonBtn">Import JSON</button>
+        <input type="file" id="importJsonFile" accept=".json" class="hidden" />
         <button type="button" id="themeToggleBtn" class="icon-btn" title="Ganti Tema">🌓</button>
       </div>
     </header>
@@ -593,12 +539,12 @@
         <div class="card-title">Input Sesi Hari Ini</div>
       </div>
 
-      <div class="quick-add-bar edit-only">
-        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru lalu klik + Tambah..." style="flex: 1; min-width: 190px;" />
+      <div class="quick-add-bar">
+        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru lalu klik + Tambah Orang..." style="flex: 1; min-width: 190px;" />
         <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah Orang</button>
       </div>
 
-      <div class="controls-bar edit-only">
+      <div class="controls-bar">
         <div class="field">
           <label for="sessionDate">Tanggal Main</label>
           <input type="date" id="sessionDate" />
@@ -622,7 +568,7 @@
 
       <div class="player-list" id="playerList"></div>
 
-      <div class="card edit-only" style="background: var(--surface-2); padding: 14px;">
+      <div class="card" style="background: var(--surface-2); padding: 14px;">
         <div class="card-header">
           <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -634,7 +580,7 @@
         <div class="extra-list" id="extraList"></div>
       </div>
 
-      <div class="footer-save-bar edit-only">
+      <div class="footer-save-bar">
         <div id="sessionSummaryNote" style="font-size: 0.88rem; color: var(--muted);"></div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
@@ -652,7 +598,7 @@
     <section id="tab-kas" class="card hidden">
       <div class="card-header">
         <div class="card-title">Buku Kas Badminton (Terpisah per Tanggal)</div>
-        <div class="edit-only" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <input type="date" id="manualLedgerDate" />
           <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 150px;" />
           <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 120px;" />
@@ -669,7 +615,7 @@
     <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
     <section id="tab-pengaturan" class="card hidden">
       <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
-      <div class="controls-bar edit-only">
+      <div class="controls-bar">
         <div class="field">
           <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
           <input type="number" id="pricePerCockInput" min="0" step="500" />
@@ -684,98 +630,26 @@
         </div>
       </div>
 
-      <div class="edit-only" style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." style="flex: 1; min-width: 180px;" />
         <button type="button" id="addPlayerSettingBtn" class="primary">Tambah Pemain</button>
-        <button type="button" id="exportJsonBtn">Export JSON</button>
-        <button type="button" id="importJsonBtn">Import JSON</button>
-        <input type="file" id="importJsonFile" accept=".json" class="hidden" />
+        <button type="button" id="factoryResetBtn" class="danger">Reset Semua Data</button>
       </div>
 
       <div id="managePlayersList" class="extra-list"></div>
     </section>
   </div>
 
-  <!-- MODAL AKUN / MASTER / FIREBASE -->
-  <div class="modal-backdrop" id="accountModal">
-    <div class="modal">
-      <div class="card-header">
-        <div class="card-title">Akun, Role & Pengelola Master</div>
-        <button type="button" id="closeAccountBtn" class="icon-btn">✕</button>
-      </div>
-      <p style="font-size: 0.82rem; color: var(--muted); line-height: 1.45;">
-        Pakai <strong>Username/Kode + PIN</strong> (tanpa wajib Gmail). Akun <strong>Master</strong> bisa mengelola akun tertaut dan mengatur izin <strong>Bisa Edit</strong> atau <strong>Lihat Saja</strong>.
-      </p>
-
-      <div class="controls-bar">
-        <div class="field">
-          <label for="loginUsernameInput">Username / Kode Akun</label>
-          <input type="text" id="loginUsernameInput" placeholder="mis: master atau anggota1" />
-        </div>
-        <div class="field">
-          <label for="loginPinInput">PIN / Sandi</label>
-          <input type="password" id="loginPinInput" placeholder="PIN akun" />
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button type="button" id="loginAccountBtn" class="primary">Masuk Akun</button>
-        <button type="button" id="logoutAccountBtn">Keluar (Mode View)</button>
-      </div>
-
-      <div class="card" style="background: var(--surface-2); padding: 12px; gap: 10px;">
-        <div class="card-title" style="font-size: 0.92rem;">Kelola Akun Tertaut (Khusus Master)</div>
-        <div id="masterManagerLockedNote" style="font-size: 0.8rem; color: var(--muted);">
-          Masuk sebagai Akun Master untuk menambah/mengatur akun tertaut dan hak edit.
-        </div>
-        <div id="masterControlsBox" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="newSubUserInput" placeholder="Username anggota..." style="flex: 1; min-width: 130px;" />
-            <input type="text" id="newSubPinInput" placeholder="PIN..." style="width: 90px;" />
-            <select id="newSubRoleSelect">
-              <option value="viewer">Lihat Saja</option>
-              <option value="editor">Bisa Edit</option>
-            </select>
-            <button type="button" id="addSubAccountBtn" class="primary">+ Tautkan</button>
-          </div>
-          <div class="linked-accounts-list" id="linkedAccountsList"></div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="firebaseConfigInput">Firebase Config JSON (kas-badminton-97723)</label>
-        <textarea id="firebaseConfigInput" rows="6"></textarea>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button type="button" id="saveFirebaseBtn" class="primary">Simpan & Sync Cloud</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_kok_pro_v12";
+    const STORAGE_KEY = "badminton_kas_local_v1";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBzjl-x06MvJSqeZq153KKtK7bNsTjL5Do",
-      authDomain: "kas-badminton-97723.firebaseapp.com",
-      databaseURL: "https://kas-badminton-97723-default-rtdb.firebaseio.com",
-      projectId: "kas-badminton-97723",
-      storageBucket: "kas-badminton-97723.firebasestorage.app",
-      messagingSenderId: "1058189633165",
-      appId: "1:1058189633165:web:ade156b0b3b4330bac24c4",
-      measurementId: "G-R7FTW7VV8J"
-    };
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
       "Yadi", "Padlan", "Fredi", "Nabil", "Asep dikdik",
       "Totong", "Fajar lokalan", "Fakar tkbm", "Dea", "Wahyudin"
     ];
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const forcedViewParam = urlParams.get("mode") === "view";
 
     function todayISO() {
       const d = new Date();
@@ -791,26 +665,13 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
+      setTimeout(() => el.classList.remove("show"), 1600);
     }
 
     function createInitialState() {
       return {
         theme: "dark",
         activeTab: "sesi",
-        lastUpdatedAt: 0,
-        auth: {
-          currentUser: "master",
-          currentRole: "master"
-        },
-        masterAccount: {
-          username: "master",
-          pin: "1234"
-        },
-        linkedAccounts: [
-          { username: "anggota1", pin: "0000", role: "viewer" }
-        ],
-        firebaseConfig: JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2),
         settings: {
           pricePerCock: 4000,
           boxPrice: 195000,
@@ -834,9 +695,6 @@
     }
 
     let state = loadState();
-    let isPushing = false;
-    let lastInteractionAt = 0;
-    let pushDebounceTimer = null;
 
     function loadState() {
       try {
@@ -846,9 +704,6 @@
         return {
           ...createInitialState(),
           ...parsed,
-          firebaseConfig: parsed.firebaseConfig || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2),
-          auth: { ...createInitialState().auth, ...(parsed.auth || {}) },
-          masterAccount: { ...createInitialState().masterAccount, ...(parsed.masterAccount || {}) },
           settings: { ...createInitialState().settings, ...(parsed.settings || {}) },
           session: { ...createInitialState().session, ...(parsed.session || {}) }
         };
@@ -857,129 +712,21 @@
       }
     }
 
-    function persistLocal() {
+    function saveLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
-    function parseFirebaseConfig() {
-      const raw = (state.firebaseConfig || "").trim();
-      if (!raw) return DEFAULT_FIREBASE_CONFIG;
-      try {
-        const clean = raw.replace(/^const\s+firebaseConfig\s*=\s*/, "").replace(/;$/, "");
-        return JSON.parse(clean);
-      } catch {
-        return DEFAULT_FIREBASE_CONFIG;
-      }
-    }
-
-    function getCloudDocPath(cfg) {
-      const roomKey = (state.masterAccount?.username || "master").replace(/[^a-zA-Z0-9_-]/g, "_");
-      if (cfg.databaseURL) {
-        const base = cfg.databaseURL.replace(/\/$/, "");
-        return { kind: "rtdb", url: `${base}/badminton_kas/${roomKey}.json` };
-      }
-      return null;
-    }
-
-    function schedulePushToFirebase() {
-      if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
-      pushDebounceTimer = setTimeout(() => {
-        pushToFirebase(false);
-      }, 600);
-    }
-
-    async function pushToFirebase(showNotice = false) {
-      const cfg = parseFirebaseConfig();
-      const target = cfg ? getCloudDocPath(cfg) : null;
-      if (!target || !navigator.onLine) return;
-      isPushing = true;
-      try {
-        const ts = Number(state.lastUpdatedAt || Date.now());
-        const payload = { updatedAt: ts, data: state };
-        const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
-        const res = await fetch(target.url + authQuery, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("RTDB HTTP " + res.status);
-        if (showNotice) showToast("Tersinkron ke Firebase Realtime DB");
-      } catch {
-        if (showNotice) showToast("Gagal sync cloud (cek Rules & koneksi)");
-      } finally {
-        isPushing = false;
-      }
-    }
-
-    async function pullFromFirebase(showNotice = false, silentAuto = false) {
-      if (isPushing || !navigator.onLine) return;
-      if (silentAuto && Date.now() - lastInteractionAt < 6000) return;
-
-      const activeEl = document.activeElement;
-      if (silentAuto && activeEl && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
-        return;
-      }
-
-      const cfg = parseFirebaseConfig();
-      const target = cfg ? getCloudDocPath(cfg) : null;
-      if (!target) return;
-      try {
-        const authQuery = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : "";
-        const res = await fetch(target.url + authQuery, { cache: "no-store" });
-        if (!res.ok) throw new Error("RTDB HTTP " + res.status);
-        const json = await res.json();
-        if (json && json.data) {
-          const remoteTs = Number(json.data.lastUpdatedAt || json.updatedAt || 0);
-          const localTs = Number(state.lastUpdatedAt || 0);
-          if (!silentAuto || remoteTs > localTs) {
-            const keepConfig = state.firebaseConfig;
-            const keepAuth = state.auth;
-            const keepTab = state.activeTab;
-            state = {
-              ...createInitialState(),
-              ...json.data,
-              lastUpdatedAt: remoteTs || Date.now(),
-              firebaseConfig: keepConfig,
-              auth: keepAuth,
-              activeTab: keepTab
-            };
-            persistLocal();
-            renderAll();
-            if (showNotice) showToast("Data ditarik dari Firebase");
-          } else if (showNotice) {
-            showToast("Data sudah paling baru");
-          }
-        } else if (showNotice) {
-          showToast("Belum ada data di cloud");
-        }
-      } catch {
-        if (showNotice) showToast("Belum bisa ambil dari Firebase (cek Rules)");
-      }
-    }
-
-    function canEdit() {
-      if (forcedViewParam) return false;
-      const role = state.auth?.currentRole;
-      return role === "master" || role === "editor";
-    }
-
-    function commitLocalChange(syncCloud = true) {
-      const now = Date.now();
-      state.lastUpdatedAt = now;
-      lastInteractionAt = now;
-      persistLocal();
+    function commit() {
+      saveLocal();
       renderAll();
-      if (syncCloud && canEdit()) {
-        schedulePushToFirebase();
-      }
     }
 
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
       state.activeTab = tabName;
-      persistLocal();
+      saveLocal();
       applyTabUI();
     }
 
@@ -997,6 +744,12 @@
       return state.ledger.reduce((acc, item) => {
         return item.type === "in" ? acc + Number(item.amount) : acc - Number(item.amount);
       }, 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function renderStats() {
@@ -1021,7 +774,6 @@
     }
 
     function renderPlayers() {
-      const editable = canEdit();
       const container = document.getElementById("playerList");
       container.innerHTML = state.players.map((p) => {
         const subtotal = Number(p.cocks || 0) * Number(state.settings.pricePerCock || 0);
@@ -1031,16 +783,16 @@
               <div class="player-name">${escapeHtml(p.name)}</div>
               <div class="player-sub" data-role="sub">${formatIDR(subtotal)}</div>
             </div>
-            <div class="stepper ${editable ? "" : "locked"}">
+            <div class="stepper">
               <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="-1" title="Kurangi kok">−</button>
               <span class="stepper-count" data-role="count">${p.cocks}</span>
               <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="1" title="Tambah kok">+</button>
             </div>
-            <label class="paid-toggle ${editable ? "" : "locked"}" title="Tandai lunas">
+            <label class="paid-toggle" title="Tandai lunas">
               <input type="checkbox" data-paid-id="${p.id}" ${p.paid ? "checked" : ""} />
               <span>Lunas</span>
             </label>
-            ${editable ? `<button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>` : `<span></span>`}
+            <button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>
           </div>
         `;
       }).join("");
@@ -1096,7 +848,6 @@
     }
 
     function renderLedger() {
-      const editable = canEdit();
       const container = document.getElementById("ledgerList");
       if (!state.ledger.length) {
         container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
@@ -1133,7 +884,7 @@
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
                 <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
-                ${editable ? `<button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>` : ""}
+                <button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>
               </div>
             </div>
           `;
@@ -1155,52 +906,13 @@
     }
 
     function renderManagePlayers() {
-      const editable = canEdit();
       const list = document.getElementById("managePlayersList");
       list.innerHTML = state.players.map((p, idx) => `
         <div class="extra-row">
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
-          ${editable ? `<button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>` : ""}
+          <button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>
         </div>
       `).join("");
-    }
-
-    function renderAccountAndPermissions() {
-      const editable = canEdit();
-      const role = forcedViewParam ? "viewer" : (state.auth?.currentRole || "viewer");
-      const user = forcedViewParam ? "Pengunjung Grup" : (state.auth?.currentUser || "Tamu");
-      const roleLabel = role === "master" ? "Master" : role === "editor" ? "Bisa Edit" : "Lihat Saja";
-
-      document.getElementById("viewModeBanner").classList.toggle("hidden", !forcedViewParam);
-      document.getElementById("accountStatusText").textContent =
-        `Akun: ${user} (${roleLabel}) • v12`;
-
-      document.querySelectorAll(".edit-only").forEach((el) => {
-        el.classList.toggle("locked", !editable);
-      });
-
-      const isMaster = !forcedViewParam && role === "master";
-      document.getElementById("masterManagerLockedNote").classList.toggle("hidden", isMaster);
-      document.getElementById("masterControlsBox").classList.toggle("hidden", !isMaster);
-
-      const linkedList = document.getElementById("linkedAccountsList");
-      linkedList.innerHTML = state.linkedAccounts.map((acc, idx) => `
-        <div class="linked-account-item">
-          <div>
-            <strong>${escapeHtml(acc.username)}</strong>
-            <span style="font-size:0.78rem;color:var(--muted);margin-left:6px;">PIN: ${escapeHtml(acc.pin)}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <select data-linked-role="${idx}">
-              <option value="viewer" ${acc.role === "viewer" ? "selected" : ""}>Lihat Saja</option>
-              <option value="editor" ${acc.role === "editor" ? "selected" : ""}>Bisa Edit</option>
-            </select>
-            <button type="button" class="danger icon-btn" data-del-linked="${idx}" title="Hapus akun tertaut">✕</button>
-          </div>
-        </div>
-      `).join("");
-
-      document.getElementById("firebaseConfigInput").value = state.firebaseConfig || "";
     }
 
     function renderAll() {
@@ -1216,7 +928,6 @@
       document.getElementById("officeFundAmountInput").value = state.settings.officeFundAmount;
 
       applyTabUI();
-      renderAccountAndPermissions();
       renderStats();
       renderPlayers();
       renderExtras();
@@ -1225,52 +936,7 @@
       renderManagePlayers();
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function applyCockDelta(id, delta) {
-      if (!canEdit()) return;
-      const p = state.players.find((item) => item.id === id);
-      if (!p) return;
-      const nextVal = Math.max(0, Number(p.cocks || 0) + Number(delta || 0));
-      p.cocks = nextVal;
-
-      const now = Date.now();
-      state.lastUpdatedAt = now;
-      lastInteractionAt = now;
-      persistLocal();
-
-      const row = document.querySelector(`.player-row[data-player-id="${id}"]`);
-      if (row) {
-        const countEl = row.querySelector('[data-role="count"]');
-        const subEl = row.querySelector('[data-role="sub"]');
-        if (countEl) countEl.textContent = String(nextVal);
-        if (subEl) subEl.textContent = formatIDR(nextVal * Number(state.settings.pricePerCock || 0));
-      }
-      renderStats();
-      schedulePushToFirebase();
-    }
-
-    function applyBoxDelta(delta) {
-      if (!canEdit()) return;
-      const nextBoxes = Math.max(0, Number(state.session.boxesBought || 0) + Number(delta || 0));
-      state.session.boxesBought = nextBoxes;
-
-      const now = Date.now();
-      state.lastUpdatedAt = now;
-      lastInteractionAt = now;
-      persistLocal();
-
-      document.getElementById("boxCountDisplay").textContent = `${nextBoxes} Box`;
-      renderStats();
-      schedulePushToFirebase();
-    }
-
     function addPlayerByName(rawName) {
-      if (!canEdit()) return showToast("Mode Lihat Saja: masuk akun edit dulu");
       const name = String(rawName || "").trim();
       if (!name) return showToast("Isi nama pemain dulu");
       state.players.push({
@@ -1279,8 +945,8 @@
         cocks: 0,
         paid: false
       });
-      commitLocalChange(true);
-      showToast(`${name} langsung ditambahkan`);
+      commit();
+      showToast(`${name} ditambahkan`);
     }
 
     document.getElementById("quickPlayerAddBtn").addEventListener("click", () => {
@@ -1300,73 +966,59 @@
     document.getElementById("tab-sesi").addEventListener("click", (e) => {
       const boxBtn = e.target.closest("[data-box-delta]");
       if (boxBtn) {
-        applyBoxDelta(Number(boxBtn.getAttribute("data-box-delta")));
+        const delta = Number(boxBtn.getAttribute("data-box-delta"));
+        state.session.boxesBought = Math.max(0, Number(state.session.boxesBought || 0) + delta);
+        commit();
         return;
       }
       const cockBtn = e.target.closest("[data-cock-id]");
       if (cockBtn) {
-        applyCockDelta(cockBtn.getAttribute("data-cock-id"), Number(cockBtn.getAttribute("data-cock-delta")));
+        const pid = cockBtn.getAttribute("data-cock-id");
+        const delta = Number(cockBtn.getAttribute("data-cock-delta"));
+        const p = state.players.find((item) => item.id === pid);
+        if (!p) return;
+        p.cocks = Math.max(0, Number(p.cocks || 0) + delta);
+        commit();
         return;
       }
       const delPlayerBtn = e.target.closest("[data-del-player]");
       if (delPlayerBtn) {
-        if (!canEdit()) return;
         const pid = delPlayerBtn.getAttribute("data-del-player");
         state.players = state.players.filter((p) => p.id !== pid);
-        commitLocalChange(true);
+        commit();
         showToast("Nama dihapus");
         return;
       }
       const delExtraBtn = e.target.closest("[data-del-extra]");
       if (delExtraBtn) {
-        if (!canEdit()) return;
         state.session.extras.splice(Number(delExtraBtn.getAttribute("data-del-extra")), 1);
-        commitLocalChange(true);
+        commit();
       }
     });
 
     document.getElementById("playerList").addEventListener("change", (e) => {
       const paidInput = e.target.closest("[data-paid-id]");
-      if (!paidInput || !canEdit()) return;
+      if (!paidInput) return;
       const p = state.players.find((item) => item.id === paidInput.getAttribute("data-paid-id"));
       if (!p) return;
       p.paid = paidInput.checked;
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("ledgerList").addEventListener("click", (e) => {
       const delLedgerBtn = e.target.closest("[data-del-ledger]");
-      if (!delLedgerBtn || !canEdit()) return;
+      if (!delLedgerBtn) return;
       state.ledger.splice(Number(delLedgerBtn.getAttribute("data-del-ledger")), 1);
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("managePlayersList").addEventListener("click", (e) => {
       const delBtn = e.target.closest("[data-del-player]");
-      if (!delBtn || !canEdit()) return;
+      if (!delBtn) return;
       const pid = delBtn.getAttribute("data-del-player");
       state.players = state.players.filter((p) => p.id !== pid);
-      commitLocalChange(true);
+      commit();
       showToast("Nama dihapus");
-    });
-
-    document.getElementById("linkedAccountsList").addEventListener("change", (e) => {
-      const sel = e.target.closest("[data-linked-role]");
-      if (!sel || state.auth?.currentRole !== "master") return;
-      const idx = Number(sel.getAttribute("data-linked-role"));
-      if (state.linkedAccounts[idx]) {
-        state.linkedAccounts[idx].role = sel.value;
-        commitLocalChange(true);
-        showToast("Izin akun diperbarui");
-      }
-    });
-
-    document.getElementById("linkedAccountsList").addEventListener("click", (e) => {
-      const delBtn = e.target.closest("[data-del-linked]");
-      if (!delBtn || state.auth?.currentRole !== "master") return;
-      state.linkedAccounts.splice(Number(delBtn.getAttribute("data-del-linked")), 1);
-      commitLocalChange(true);
-      showToast("Akun tertaut dihapus");
     });
 
     let touchStartX = 0;
@@ -1396,91 +1048,63 @@
       btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
     });
 
-    document.getElementById("syncNowBtn").addEventListener("click", () => {
-      pullFromFirebase(true, false);
-    });
-
-    document.getElementById("shareViewLinkBtn").addEventListener("click", () => {
-      const baseUrl = window.location.href.split("?")[0];
-      const viewUrl = `${baseUrl}?mode=view`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(viewUrl).then(() => showToast("Link View-Only disalin!"));
-      } else {
-        prompt("Salin link View-Only untuk grup:", viewUrl);
-      }
-    });
-
-    document.getElementById("exitViewParamBtn").addEventListener("click", () => {
-      window.location.href = window.location.href.split("?")[0];
-    });
-
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
-      persistLocal();
-      renderAll();
+      commit();
     });
 
     document.getElementById("sessionDate").addEventListener("change", (e) => {
-      if (!canEdit()) return;
       state.session.date = e.target.value || todayISO();
       document.getElementById("manualLedgerDate").value = state.session.date;
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("officeFundCheckbox").addEventListener("change", (e) => {
-      if (!canEdit()) return;
       state.session.includeOfficeFund = e.target.checked;
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("addExtraBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       const desc = document.getElementById("extraDescInput").value.trim();
       const amount = Number(document.getElementById("extraAmountInput").value || 0);
       if (!desc || amount <= 0) return showToast("Isi keterangan & nominal biaya");
       state.session.extras.push({ desc, amount });
       document.getElementById("extraDescInput").value = "";
       document.getElementById("extraAmountInput").value = "";
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("addPlayerSettingBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       const input = document.getElementById("newPlayerNameInput");
       addPlayerByName(input.value);
       input.value = "";
     });
 
     document.getElementById("pricePerCockInput").addEventListener("change", (e) => {
-      if (!canEdit()) return;
       state.settings.pricePerCock = Math.max(0, Number(e.target.value || 0));
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("boxPriceInput").addEventListener("change", (e) => {
-      if (!canEdit()) return;
       state.settings.boxPrice = Math.max(0, Number(e.target.value || 0));
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("officeFundAmountInput").addEventListener("change", (e) => {
-      if (!canEdit()) return;
       state.settings.officeFundAmount = Math.max(0, Number(e.target.value || 0));
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       state.players.forEach((p) => { p.cocks = 0; p.paid = false; });
       state.session.boxesBought = 1;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
-      commitLocalChange(true);
+      commit();
       showToast("Sesi direset");
     });
 
     document.getElementById("finishSessionBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       const date = state.session.date || todayISO();
       const attendees = state.players
         .filter((p) => Number(p.cocks || 0) > 0)
@@ -1525,12 +1149,11 @@
       state.session.includeOfficeFund = false;
       state.session.extras = [];
 
-      commitLocalChange(true);
+      commit();
       showToast("Sesi disimpan & otomatis masuk ke Kas!");
     });
 
     document.getElementById("addManualLedgerBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       const date = document.getElementById("manualLedgerDate").value || todayISO();
       const desc = document.getElementById("manualLedgerDesc").value.trim() || "Catatan Kas";
       const amount = Number(document.getElementById("manualLedgerAmount").value || 0);
@@ -1539,11 +1162,10 @@
       state.ledger.push({ date, desc, type, amount });
       document.getElementById("manualLedgerDesc").value = "";
       document.getElementById("manualLedgerAmount").value = "";
-      commitLocalChange(true);
+      commit();
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1551,15 +1173,14 @@
       a.download = `badminton-kas-${todayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast("File JSON diunduh");
     });
 
     document.getElementById("importJsonBtn").addEventListener("click", () => {
-      if (!canEdit()) return;
       document.getElementById("importJsonFile").click();
     });
 
     document.getElementById("importJsonFile").addEventListener("change", (e) => {
-      if (!canEdit()) return;
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1567,7 +1188,7 @@
         try {
           const imported = JSON.parse(reader.result);
           state = { ...createInitialState(), ...imported };
-          commitLocalChange(true);
+          commit();
           showToast("Data JSON berhasil di-import");
         } catch {
           showToast("File JSON tidak valid");
@@ -1576,75 +1197,14 @@
       reader.readAsText(file);
     });
 
-    const modal = document.getElementById("accountModal");
-    document.getElementById("openAccountBtn").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("closeAccountBtn").addEventListener("click", () => modal.classList.remove("open"));
-
-    document.getElementById("loginAccountBtn").addEventListener("click", () => {
-      const user = document.getElementById("loginUsernameInput").value.trim();
-      const pin = document.getElementById("loginPinInput").value.trim();
-      if (!user) return showToast("Isi username / kode akun");
-
-      if (user === state.masterAccount.username && pin === state.masterAccount.pin) {
-        state.auth = { currentUser: user, currentRole: "master" };
-        persistLocal();
-        renderAll();
-        modal.classList.remove("open");
-        return showToast("Masuk sebagai Akun Master");
-      }
-
-      const found = state.linkedAccounts.find((a) => a.username === user && a.pin === pin);
-      if (found) {
-        state.auth = { currentUser: found.username, currentRole: found.role };
-        persistLocal();
-        renderAll();
-        modal.classList.remove("open");
-        return showToast(`Masuk sebagai ${found.username} (${found.role === "editor" ? "Bisa Edit" : "Lihat Saja"})`);
-      }
-
-      showToast("Username atau PIN tidak cocok");
-    });
-
-    document.getElementById("logoutAccountBtn").addEventListener("click", () => {
-      state.auth = { currentUser: "Tamu", currentRole: "viewer" };
-      persistLocal();
-      renderAll();
-      modal.classList.remove("open");
-      showToast("Beralih ke mode Lihat Saja");
-    });
-
-    document.getElementById("addSubAccountBtn").addEventListener("click", () => {
-      if (state.auth?.currentRole !== "master") return;
-      const username = document.getElementById("newSubUserInput").value.trim();
-      const pin = document.getElementById("newSubPinInput").value.trim() || "0000";
-      const role = document.getElementById("newSubRoleSelect").value;
-      if (!username) return showToast("Isi username anggota");
-      state.linkedAccounts.push({ username, pin, role });
-      document.getElementById("newSubUserInput").value = "";
-      document.getElementById("newSubPinInput").value = "";
-      commitLocalChange(true);
-      showToast("Akun tertaut ditambahkan");
-    });
-
-    document.getElementById("saveFirebaseBtn").addEventListener("click", () => {
-      state.firebaseConfig = document.getElementById("firebaseConfigInput").value.trim();
-      const now = Date.now();
-      state.lastUpdatedAt = now;
-      lastInteractionAt = now;
-      persistLocal();
-      renderAll();
-      pushToFirebase(true);
-      modal.classList.remove("open");
+    document.getElementById("factoryResetBtn").addEventListener("click", () => {
+      if (!confirm("Reset semua data kas, riwayat sesi, dan pengaturan ke awal?")) return;
+      state = createInitialState();
+      commit();
+      showToast("Semua data direset");
     });
 
     renderAll();
-    pullFromFirebase(false, false);
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        pullFromFirebase(false, true);
-      }
-    });
   </script>
 </body>
 </html>
