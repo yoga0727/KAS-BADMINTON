@@ -1226,6 +1226,7 @@
     const STORAGE_KEY = "badminton_kas_local_v12";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
+    const PLAYERS_PER_COCK = 4;
     const DEFAULT_PLAYERS = [
       "Agoy",
       "Aris",
@@ -1248,6 +1249,15 @@
     let cloudStarted = false;
     let lastTapPlayerId = "";
     let lastTapPlayerTime = 0;
+
+    function calcActualCocks(playerCocksSum) {
+      return Number(playerCocksSum || 0) / PLAYERS_PER_COCK;
+    }
+
+    function formatCockCount(val) {
+      const n = Number(val || 0);
+      return Number.isInteger(n) ? String(n) : n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+    }
 
     function todayISO() {
       const d = new Date();
@@ -1548,14 +1558,15 @@
     }
 
     function renderStats() {
-      const totalCocks = state.players.reduce((s, p) => s + Number(p.cocks || 0), 0);
-      const totalPatungan = totalCocks * Number(state.settings.pricePerCock || 0);
+      const rawPoints = state.players.reduce((s, p) => s + Number(p.cocks || 0), 0);
+      const actualCocks = calcActualCocks(rawPoints);
+      const totalPatungan = rawPoints * Number(state.settings.pricePerCock || 0);
       const boxCost = Number(state.session.boxesBought || 0) * Number(state.settings.boxPrice || 0);
       const extrasCost = state.session.extras.reduce((s, e) => s + Number(e.amount || 0), 0);
       const totalKeluarSesi = boxCost + extrasCost;
 
       document.getElementById("statSaldo").textContent = formatIDR(getSaldoKas());
-      document.getElementById("statKokSesi").textContent = totalCocks + " Kok";
+      document.getElementById("statKokSesi").textContent = formatCockCount(actualCocks) + " Kok";
       document.getElementById("statPatunganSesi").textContent = formatIDR(totalPatungan);
       document.getElementById("statKeluarSesi").textContent = formatIDR(totalKeluarSesi);
 
@@ -1640,6 +1651,8 @@
       }
       list.innerHTML = state.sessionsHistory.map((h) => {
         const attendees = Array.isArray(h.attendees) ? h.attendees : [];
+        const rawPoints = attendees.reduce((s, a) => s + Number(a.cocks || 0), 0);
+        const actualCocks = attendees.length ? calcActualCocks(rawPoints) : Number(h.totalCocks || 0);
         const attendeeChipsHtml = attendees.length
           ? attendees.map((a) => `
               <div class="attendee-chip">
@@ -1653,7 +1666,7 @@
           <details class="session-dropdown">
             <summary>
               <span>
-                <strong>${escapeHtml(formatFullIndonesianDate(h.date))}</strong> • ${attendees.length} main • ${h.totalCocks} kok • ${formatIDR(h.patungan)}
+                <strong>${escapeHtml(formatFullIndonesianDate(h.date))}</strong> • ${attendees.length} main • ${formatCockCount(actualCocks)} kok • ${formatIDR(h.patungan)}
               </span>
               <span class="dropdown-chevron">▼ (${attendees.length})</span>
             </summary>
@@ -1838,7 +1851,8 @@
         }));
 
       const playersSource = dayAttendees.length ? dayAttendees : activeNow;
-      const totalCocks = playersSource.reduce((s, a) => s + Number(a.cocks || 0), 0);
+      const rawPoints = playersSource.reduce((s, a) => s + Number(a.cocks || 0), 0);
+      const totalCocks = calcActualCocks(rawPoints);
       const belumBayar = playersSource.filter((a) => !a.paid);
       const sisaKas = kasAwal + dayIn - dayOut;
 
@@ -1862,7 +1876,7 @@
       document.getElementById("shareDateInput").value = info.date;
       document.getElementById("shareDateFullLabel").textContent = info.fullDate;
       document.getElementById("rekapDateText").textContent = info.fullDate;
-      document.getElementById("rekapCockBadge").textContent = `${info.totalCocks} Kok`;
+      document.getElementById("rekapCockBadge").textContent = `${formatCockCount(info.totalCocks)} Kok`;
       document.getElementById("rekapKasAwal").textContent = formatIDR(info.kasAwal);
       document.getElementById("rekapSisaKas").textContent = formatIDR(info.sisaKas);
       document.getElementById("rekapMasuk").textContent = formatIDR(info.dayIn);
@@ -1940,7 +1954,7 @@
         `Pemasukan      : ${formatIDR(info.dayIn)}`,
         `Pengeluaran    : ${formatIDR(info.dayOut)}`,
         `Sisa Kas Akhir : ${formatIDR(info.sisaKas)}`,
-        `Jumlah Kok     : ${info.totalCocks} Kok`,
+        `Jumlah Kok     : ${formatCockCount(info.totalCocks)} Kok`,
         "```",
         sep,
         `*PEMASUKAN:*`,
@@ -2001,7 +2015,7 @@
 
       ctx.fillStyle = "#10b981";
       ctx.font = "bold 16px sans-serif";
-      ctx.fillText(`Jumlah Kok: ${info.totalCocks} Kok`, 38, 108);
+      ctx.fillText(`Jumlah Kok: ${formatCockCount(info.totalCocks)} Kok`, 38, 108);
 
       const boxes = [
         { label: "KAS AWAL", val: formatIDR(info.kasAwal), x: 38, y: 126, color: "#f8fafc" },
@@ -2395,7 +2409,8 @@
           paid: Boolean(p.paid)
         }));
 
-      const totalCocks = attendees.reduce((s, a) => s + a.cocks, 0);
+      const rawPoints = attendees.reduce((s, a) => s + a.cocks, 0);
+      const totalCocks = calcActualCocks(rawPoints);
       const patungan = attendees.reduce((s, a) => s + a.amount, 0);
       const officeFund = state.session.includeOfficeFund ? Number(state.settings.officeFundAmount || 0) : 0;
       const boxCost = Number(state.session.boxesBought || 0) * Number(state.settings.boxPrice || 0);
@@ -2406,7 +2421,7 @@
         state.ledger.push({ date, desc: "Kas kantor", type: "in", amount: officeFund });
       }
       if (patungan > 0) {
-        state.ledger.push({ date, desc: `Patungan main (${totalCocks} kok)`, type: "in", amount: patungan, attendees });
+        state.ledger.push({ date, desc: `Patungan main (${formatCockCount(totalCocks)} kok)`, type: "in", amount: patungan, attendees });
       }
       if (boxCost > 0) {
         state.ledger.push({ date, desc: `Beli kok (${state.session.boxesBought} box)`, type: "out", amount: boxCost });
