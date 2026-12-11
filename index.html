@@ -16,6 +16,7 @@
       --accent: #10b981;
       --accent-hover: #059669;
       --danger: #ef4444;
+      --warn: #f59e0b;
       --radius: 14px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
@@ -31,6 +32,7 @@
       --accent: #059669;
       --accent-hover: #047857;
       --danger: #dc2626;
+      --warn: #d97706;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
@@ -71,6 +73,12 @@
       gap: 12px;
     }
 
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .brand h1 {
       font-size: 1.25rem;
       font-weight: 700;
@@ -90,7 +98,7 @@
       flex-wrap: wrap;
     }
 
-    button, input, select {
+    button, input, select, textarea {
       font-size: 0.9rem;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -131,10 +139,10 @@
     }
 
     button.icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       padding: 0;
-      font-size: 1rem;
+      font-size: 1.05rem;
     }
 
     .tabs {
@@ -219,6 +227,13 @@
       padding: 10px;
     }
 
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
     .controls-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
@@ -286,6 +301,11 @@
       gap: 8px;
     }
 
+    .player-row.active-player {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
     .player-meta {
       min-width: 0;
     }
@@ -339,8 +359,52 @@
       gap: 10px;
     }
 
-    .extra-row, .ledger-row {
+    .extra-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    details.ledger-dropdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.ledger-dropdown > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+
+    details.ledger-dropdown > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ledger-dropdown-body {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
       background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ledger-simple-row {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -425,10 +489,6 @@
       gap: 8px;
     }
 
-    .date-group-body .ledger-row {
-      background: var(--surface);
-    }
-
     .footer-save-bar {
       display: flex;
       flex-wrap: wrap;
@@ -456,8 +516,150 @@
       color: var(--danger);
     }
 
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warn);
+    }
+
     .hidden {
       display: none !important;
+    }
+
+    /* Drawer / Modal Garis Tiga & Share Rekap */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      z-index: 60;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Kartu Rekap Simetris untuk Share / Download */
+    .rekap-sheet {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rekap-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      gap: 8px;
+    }
+
+    .rekap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .rekap-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rekap-box span {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .rekap-box strong {
+      font-size: 1rem;
+    }
+
+    .rekap-cols {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .rekap-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rekap-col-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rekap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      gap: 8px;
     }
 
     .toast {
@@ -484,8 +686,8 @@
     }
 
     @media (max-width: 760px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+      .stats-grid, .rekap-grid, .rekap-cols {
+        grid-template-columns: 1fr;
       }
       .player-list {
         grid-template-columns: 1fr;
@@ -496,14 +698,14 @@
 <body>
   <div class="app" id="swipeContainer">
     <header>
-      <div class="brand">
-        <h1>Badminton Kas & Kok</h1>
-        <p id="saveStatusText">Auto-save otomatis ke browser (localStorage)</p>
+      <div class="brand-left">
+        <button type="button" id="openMenuBtn" class="icon-btn" title="Menu Garis Tiga">☰</button>
+        <div class="brand">
+          <h1>Badminton Kas & Kok</h1>
+          <p id="saveStatusText">Auto-save otomatis • Yang main otomatis di atas</p>
+        </div>
       </div>
       <div class="header-actions">
-        <button type="button" id="exportJsonBtn">Export JSON</button>
-        <button type="button" id="importJsonBtn">Import JSON</button>
-        <input type="file" id="importJsonFile" accept=".json" class="hidden" />
         <button type="button" id="themeToggleBtn" class="icon-btn" title="Ganti Tema">🌓</button>
       </div>
     </header>
@@ -539,9 +741,17 @@
         <div class="card-title">Input Sesi Hari Ini</div>
       </div>
 
-      <div class="quick-add-bar">
-        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru lalu klik + Tambah Orang..." style="flex: 1; min-width: 190px;" />
-        <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah Orang</button>
+      <!-- Biaya lain-lain naik ke atas input sesi hari ini -->
+      <div class="card" style="background: var(--surface-2); padding: 14px;">
+        <div class="card-header">
+          <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" style="min-width: 170px;" />
+            <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" style="width: 135px;" />
+            <button type="button" id="addExtraBtn">+ Biaya</button>
+          </div>
+        </div>
+        <div class="extra-list" id="extraList"></div>
       </div>
 
       <div class="controls-bar">
@@ -566,19 +776,17 @@
         </div>
       </div>
 
-      <div class="player-list" id="playerList"></div>
-
-      <div class="card" style="background: var(--surface-2); padding: 14px;">
-        <div class="card-header">
-          <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" style="min-width: 170px;" />
-            <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" style="width: 135px;" />
-            <button type="button" id="addExtraBtn">+ Biaya</button>
-          </div>
-        </div>
-        <div class="extra-list" id="extraList"></div>
+      <div class="quick-add-bar">
+        <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru lalu klik + Tambah Orang..." style="flex: 1; min-width: 190px;" />
+        <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah Orang</button>
       </div>
+
+      <div class="filter-bar">
+        <input type="text" id="playerFilterInput" placeholder="Filter nama pemain..." />
+        <button type="button" id="toggleSortModeBtn">Urutan: Main di Atas</button>
+      </div>
+
+      <div class="player-list" id="playerList"></div>
 
       <div class="footer-save-bar">
         <div id="sessionSummaryNote" style="font-size: 0.88rem; color: var(--muted);"></div>
@@ -587,11 +795,6 @@
           <button type="button" id="finishSessionBtn" class="primary">Selesai & Simpan ke Kas</button>
         </div>
       </div>
-
-      <div class="card" style="background: var(--surface-2); padding: 14px; margin-top: 6px;">
-        <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan (Klik untuk Lihat Siapa Aja yang Main)</div>
-        <div class="history-list" id="historyList"></div>
-      </div>
     </main>
 
     <!-- TAB 2: KAS BADMINTON -->
@@ -599,16 +802,21 @@
       <div class="card-header">
         <div class="card-title">Buku Kas Badminton (Terpisah per Tanggal)</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <input type="date" id="manualLedgerDate" />
-          <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 150px;" />
-          <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 120px;" />
-          <select id="manualLedgerType">
-            <option value="in">Pemasukan</option>
-            <option value="out">Pengeluaran</option>
-          </select>
-          <button type="button" id="addManualLedgerBtn" class="primary">+ Catat</button>
+          <button type="button" id="openShareTodayBtn" class="primary">Share / Download Kas Hari Ini</button>
         </div>
       </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input type="date" id="manualLedgerDate" />
+        <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." style="width: 160px;" />
+        <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" style="width: 130px;" />
+        <select id="manualLedgerType">
+          <option value="in">Pemasukan</option>
+          <option value="out">Pengeluaran</option>
+        </select>
+        <button type="button" id="addManualLedgerBtn" class="primary">+ Catat</button>
+      </div>
+
       <div class="ledger-groups" id="ledgerList"></div>
     </section>
 
@@ -633,17 +841,102 @@
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." style="flex: 1; min-width: 180px;" />
         <button type="button" id="addPlayerSettingBtn" class="primary">Tambah Pemain</button>
-        <button type="button" id="factoryResetBtn" class="danger">Reset Semua Data</button>
       </div>
 
       <div id="managePlayersList" class="extra-list"></div>
     </section>
   </div>
 
+  <!-- DRAWER GARIS TIGA (EXPORT/IMPORT JSON, RIWAYAT SESI, RESET) -->
+  <div class="drawer-backdrop" id="menuDrawer">
+    <div class="drawer-panel">
+      <div class="card-header">
+        <div class="card-title">Menu & Riwayat</div>
+        <button type="button" id="closeMenuBtn" class="icon-btn">✕</button>
+      </div>
+
+      <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
+        <div class="card-title" style="font-size: 0.95rem;">Backup & Data JSON</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="exportJsonBtn" class="primary" style="flex:1;">Export JSON</button>
+          <button type="button" id="importJsonBtn" style="flex:1;">Import JSON</button>
+          <input type="file" id="importJsonFile" accept=".json" class="hidden" />
+        </div>
+        <button type="button" id="factoryResetBtn" class="danger">Reset Semua Data</button>
+      </div>
+
+      <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
+        <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan</div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SHARE & DOWNLOAD KAS HARI INI -->
+  <div class="modal-backdrop" id="shareTodayModal">
+    <div class="modal-card">
+      <div class="card-header">
+        <div class="card-title">Rekap Kas Hari Ini (Simetris)</div>
+        <button type="button" id="closeShareTodayBtn" class="icon-btn">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="shareDateInput">Pilih Tanggal Rekap</label>
+        <input type="date" id="shareDateInput" />
+      </div>
+
+      <div class="rekap-sheet" id="rekapSheet">
+        <div class="rekap-top">
+          <div>
+            <div style="font-weight:700;font-size:1rem;">KAS BADMINTON HARIAN</div>
+            <div id="rekapDateText" style="font-size:0.82rem;color:var(--muted);">Tanggal: -</div>
+          </div>
+          <span class="badge badge-in" id="rekapCockBadge">0 Kok</span>
+        </div>
+
+        <div class="rekap-grid">
+          <div class="rekap-box">
+            <span>Kas Awal</span>
+            <strong id="rekapKasAwal">Rp0</strong>
+          </div>
+          <div class="rekap-box">
+            <span>Sisa Kas Akhir</span>
+            <strong id="rekapSisaKas">Rp0</strong>
+          </div>
+          <div class="rekap-box">
+            <span>Total Pemasukan</span>
+            <strong id="rekapMasuk" style="color:var(--accent);">Rp0</strong>
+          </div>
+          <div class="rekap-box">
+            <span>Total Pengeluaran</span>
+            <strong id="rekapKeluar" style="color:var(--danger);">Rp0</strong>
+          </div>
+        </div>
+
+        <div class="rekap-cols">
+          <div class="rekap-col">
+            <div class="rekap-col-title">Siapa Aja yang Main</div>
+            <div id="rekapMainList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+          <div class="rekap-col">
+            <div class="rekap-col-title">Siapa Aja yang Belum Bayar</div>
+            <div id="rekapBelumBayarList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" id="copyRekapTextBtn">Salin Teks</button>
+        <button type="button" id="downloadRekapTxtBtn">Download .TXT</button>
+        <button type="button" id="downloadRekapPngBtn" class="primary">Download Gambar (PNG)</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v1";
+    const STORAGE_KEY = "badminton_kas_local_v2";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
@@ -672,6 +965,7 @@
       return {
         theme: "dark",
         activeTab: "sesi",
+        sortActiveFirst: true,
         settings: {
           pricePerCock: 4000,
           boxPrice: 195000,
@@ -695,6 +989,7 @@
     }
 
     let state = loadState();
+    let playerFilterQuery = "";
 
     function loadState() {
       try {
@@ -773,19 +1068,41 @@
         `Masuk: ${formatIDR(totalPatungan + officeIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
     }
 
+    function getSortedFilteredPlayers() {
+      const q = playerFilterQuery.trim().toLowerCase();
+      const list = state.players.filter((p) => !q || p.name.toLowerCase().includes(q));
+      if (state.sortActiveFirst !== false) {
+        list.sort((a, b) => {
+          const aActive = Number(a.cocks || 0) > 0 ? 1 : 0;
+          const bActive = Number(b.cocks || 0) > 0 ? 1 : 0;
+          if (bActive !== aActive) return bActive - aActive;
+          return Number(b.cocks || 0) - Number(a.cocks || 0);
+        });
+      }
+      return list;
+    }
+
     function renderPlayers() {
       const container = document.getElementById("playerList");
-      container.innerHTML = state.players.map((p) => {
-        const subtotal = Number(p.cocks || 0) * Number(state.settings.pricePerCock || 0);
+      const list = getSortedFilteredPlayers();
+      if (!list.length) {
+        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Tidak ada nama yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((p) => {
+        const cocks = Number(p.cocks || 0);
+        const subtotal = cocks * Number(state.settings.pricePerCock || 0);
+        const activeClass = cocks > 0 ? "active-player" : "";
         return `
-          <div class="player-row" data-player-id="${p.id}">
+          <div class="player-row ${activeClass}" data-player-id="${p.id}">
             <div class="player-meta">
               <div class="player-name">${escapeHtml(p.name)}</div>
               <div class="player-sub" data-role="sub">${formatIDR(subtotal)}</div>
             </div>
             <div class="stepper">
               <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="-1" title="Kurangi kok">−</button>
-              <span class="stepper-count" data-role="count">${p.cocks}</span>
+              <span class="stepper-count" data-role="count">${cocks}</span>
               <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="1" title="Tambah kok">+</button>
             </div>
             <label class="paid-toggle" title="Tandai lunas">
@@ -833,14 +1150,13 @@
           <details class="session-dropdown">
             <summary>
               <span>
-                <strong>${escapeHtml(h.date)}</strong> • ${attendees.length} orang main • ${h.totalCocks} kok • Patungan ${formatIDR(h.patungan)}
-                ${h.officeFund ? ` + Kas Kantor ${formatIDR(h.officeFund)}` : ""}
+                <strong>${escapeHtml(h.date)}</strong> • ${attendees.length} main • ${h.totalCocks} kok • ${formatIDR(h.patungan)}
               </span>
-              <span class="dropdown-chevron">▼ Nama Hadir (${attendees.length})</span>
+              <span class="dropdown-chevron">▼ (${attendees.length})</span>
             </summary>
             <div class="session-attendees">
               ${attendeeChipsHtml}
-              <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Total Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Pengeluaran Sesi: ${formatIDR(h.totalOut)}</div>
             </div>
           </details>
         `;
@@ -875,8 +1191,37 @@
             running -= amt;
             dayOut += amt;
           }
+
+          const hasAttendees = Array.isArray(item.attendees) && item.attendees.length > 0;
+          if (hasAttendees) {
+            const chips = item.attendees.map((a) => `
+              <div class="attendee-chip">
+                <span><strong>${escapeHtml(a.name)}</strong> (${a.cocks} kok • ${formatIDR(a.amount)})</span>
+                <span class="badge ${a.paid ? "badge-in" : "badge-out"}">${a.paid ? "Lunas" : "Belum"}</span>
+              </div>
+            `).join("");
+
+            return `
+              <details class="ledger-dropdown">
+                <summary>
+                  <div>
+                    <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
+                    <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
+                    <span class="dropdown-chevron" style="margin-left:8px;">▼ Siapa aja yang main (${item.attendees.length})</span>
+                    <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(running)}</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
+                    <button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>
+                  </div>
+                </summary>
+                <div class="ledger-dropdown-body">${chips}</div>
+              </details>
+            `;
+          }
+
           return `
-            <div class="ledger-row">
+            <div class="ledger-simple-row">
               <div>
                 <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
                 <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
@@ -915,8 +1260,196 @@
       `).join("");
     }
 
+    function buildDailySummary(dateStr) {
+      const targetDate = dateStr || todayISO();
+      let kasAwal = 0;
+      let dayIn = 0;
+      let dayOut = 0;
+      const dayAttendees = [];
+
+      state.ledger.forEach((item) => {
+        const amt = Number(item.amount || 0);
+        const d = item.date || todayISO();
+        if (d < targetDate) {
+          kasAwal += item.type === "in" ? amt : -amt;
+        } else if (d === targetDate) {
+          if (item.type === "in") dayIn += amt;
+          else dayOut += amt;
+          if (Array.isArray(item.attendees) && item.attendees.length) {
+            item.attendees.forEach((a) => dayAttendees.push(a));
+          }
+        }
+      });
+
+      const activeNow = state.players
+        .filter((p) => Number(p.cocks || 0) > 0)
+        .map((p) => ({
+          name: p.name,
+          cocks: Number(p.cocks),
+          amount: Number(p.cocks) * Number(state.settings.pricePerCock || 0),
+          paid: Boolean(p.paid)
+        }));
+
+      const playersSource = dayAttendees.length ? dayAttendees : activeNow;
+      const totalCocks = playersSource.reduce((s, a) => s + Number(a.cocks || 0), 0);
+      const belumBayar = playersSource.filter((a) => !a.paid);
+      const sisaKas = kasAwal + dayIn - dayOut;
+
+      return {
+        date: targetDate,
+        kasAwal,
+        dayIn,
+        dayOut,
+        sisaKas,
+        totalCocks,
+        playersSource,
+        belumBayar
+      };
+    }
+
+    function renderShareModal(dateStr) {
+      const info = buildDailySummary(dateStr);
+      document.getElementById("shareDateInput").value = info.date;
+      document.getElementById("rekapDateText").textContent = `Tanggal: ${info.date}`;
+      document.getElementById("rekapCockBadge").textContent = `${info.totalCocks} Kok`;
+      document.getElementById("rekapKasAwal").textContent = formatIDR(info.kasAwal);
+      document.getElementById("rekapSisaKas").textContent = formatIDR(info.sisaKas);
+      document.getElementById("rekapMasuk").textContent = formatIDR(info.dayIn);
+      document.getElementById("rekapKeluar").textContent = formatIDR(info.dayOut);
+
+      const mainEl = document.getElementById("rekapMainList");
+      mainEl.innerHTML = info.playersSource.length
+        ? info.playersSource.map((a) => `
+            <div class="rekap-item">
+              <span><strong>${escapeHtml(a.name)}</strong> (${a.cocks} kok)</span>
+              <span>${formatIDR(a.amount)}</span>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.8rem;color:var(--muted);">Belum ada data pemain main.</div>`;
+
+      const unpaidEl = document.getElementById("rekapBelumBayarList");
+      unpaidEl.innerHTML = info.belumBayar.length
+        ? info.belumBayar.map((a) => `
+            <div class="rekap-item">
+              <span><strong>${escapeHtml(a.name)}</strong></span>
+              <span style="color:var(--warn);font-weight:700;">${formatIDR(a.amount)}</span>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
+    }
+
+    function formatRekapPlainText(info) {
+      const mainLines = info.playersSource.length
+        ? info.playersSource.map((a, i) => `${i + 1}. ${a.name} — ${a.cocks} kok (${formatIDR(a.amount)}) [${a.paid ? "Lunas" : "Belum"}]`)
+        : ["- Belum ada data pemain main"];
+
+      const unpaidLines = info.belumBayar.length
+        ? info.belumBayar.map((a, i) => `${i + 1}. ${a.name} — ${formatIDR(a.amount)}`)
+        : ["- Semua sudah lunas"];
+
+      return [
+        `KAS BADMINTON — ${info.date}`,
+        `--------------------------------`,
+        `Kas Awal       : ${formatIDR(info.kasAwal)}`,
+        `Pemasukan      : ${formatIDR(info.dayIn)}`,
+        `Pengeluaran    : ${formatIDR(info.dayOut)}`,
+        `Sisa Kas Akhir : ${formatIDR(info.sisaKas)}`,
+        `Jumlah Kok     : ${info.totalCocks} Kok`,
+        ``,
+        `SIAPA AJA YANG MAIN:`,
+        ...mainLines,
+        ``,
+        `SIAPA AJA YANG BELUM BAYAR:`,
+        ...unpaidLines
+      ].join("\n");
+    }
+
+    function downloadRekapCanvasPng(info) {
+      const canvas = document.createElement("canvas");
+      const width = 760;
+      const mainCount = Math.max(1, info.playersSource.length);
+      const unpaidCount = Math.max(1, info.belumBayar.length);
+      const rowBlock = Math.max(mainCount, unpaidCount);
+      const height = 260 + rowBlock * 32;
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, width - 36, height - 36);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`REKAP KAS BADMINTON • ${info.date}`, 38, 60);
+
+      ctx.fillStyle = "#10b981";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`Jumlah Kok: ${info.totalCocks} Kok`, 38, 92);
+
+      const boxes = [
+        { label: "KAS AWAL", val: formatIDR(info.kasAwal), x: 38, y: 112, color: "#f8fafc" },
+        { label: "PEMASUKAN", val: formatIDR(info.dayIn), x: 392, y: 112, color: "#10b981" },
+        { label: "PENGELUARAN", val: formatIDR(info.dayOut), x: 38, y: 176, color: "#ef4444" },
+        { label: "SISA KAS AKHIR", val: formatIDR(info.sisaKas), x: 392, y: 176, color: "#38bdf8" }
+      ];
+
+      boxes.forEach((b) => {
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(b.x, b.y, 330, 52);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(b.label, b.x + 14, b.y + 19);
+        ctx.fillStyle = b.color;
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(b.val, b.x + 14, b.y + 42);
+      });
+
+      const listY = 248;
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(38, listY, 330, height - listY - 34);
+      ctx.fillRect(392, listY, 330, height - listY - 34);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText("SIAPA AJA YANG MAIN", 52, listY + 24);
+      ctx.fillText("SIAPA AJA YANG BELUM BAYAR", 406, listY + 24);
+
+      ctx.font = "14px sans-serif";
+      if (!info.playersSource.length) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("- Belum ada data", 52, listY + 52);
+      } else {
+        info.playersSource.forEach((a, idx) => {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(`${idx + 1}. ${a.name} (${a.cocks} kok) - ${formatIDR(a.amount)}`, 52, listY + 52 + idx * 26);
+        });
+      }
+
+      if (!info.belumBayar.length) {
+        ctx.fillStyle = "#10b981";
+        ctx.fillText("- Semua sudah lunas", 406, listY + 52);
+      } else {
+        info.belumBayar.forEach((a, idx) => {
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillText(`${idx + 1}. ${a.name} - ${formatIDR(a.amount)}`, 406, listY + 52 + idx * 26);
+        });
+      }
+
+      const link = document.createElement("a");
+      link.download = `kas-badminton-${info.date}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Gambar PNG kas diunduh");
+    }
+
     function renderAll() {
       document.documentElement.setAttribute("data-theme", state.theme || "dark");
+      document.getElementById("toggleSortModeBtn").textContent =
+        state.sortActiveFirst !== false ? "Urutan: Main di Atas" : "Urutan: Default";
       document.getElementById("sessionDate").value = state.session.date || todayISO();
       if (!document.getElementById("manualLedgerDate").value) {
         document.getElementById("manualLedgerDate").value = state.session.date || todayISO();
@@ -948,6 +1481,69 @@
       commit();
       showToast(`${name} ditambahkan`);
     }
+
+    // Drawer garis tiga
+    const menuDrawer = document.getElementById("menuDrawer");
+    document.getElementById("openMenuBtn").addEventListener("click", () => {
+      renderHistory();
+      menuDrawer.classList.add("open");
+    });
+    document.getElementById("closeMenuBtn").addEventListener("click", () => menuDrawer.classList.remove("open"));
+    menuDrawer.addEventListener("click", (e) => {
+      if (e.target === menuDrawer) menuDrawer.classList.remove("open");
+    });
+
+    // Modal share / download kas hari ini
+    const shareModal = document.getElementById("shareTodayModal");
+    document.getElementById("openShareTodayBtn").addEventListener("click", () => {
+      renderShareModal(state.session.date || todayISO());
+      shareModal.classList.add("open");
+    });
+    document.getElementById("closeShareTodayBtn").addEventListener("click", () => shareModal.classList.remove("open"));
+    shareModal.addEventListener("click", (e) => {
+      if (e.target === shareModal) shareModal.classList.remove("open");
+    });
+    document.getElementById("shareDateInput").addEventListener("change", (e) => {
+      renderShareModal(e.target.value || todayISO());
+    });
+
+    document.getElementById("copyRekapTextBtn").addEventListener("click", () => {
+      const info = buildDailySummary(document.getElementById("shareDateInput").value);
+      const txt = formatRekapPlainText(info);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Rekap kas disalin!"));
+      } else {
+        prompt("Salin teks rekap:", txt);
+      }
+    });
+
+    document.getElementById("downloadRekapTxtBtn").addEventListener("click", () => {
+      const info = buildDailySummary(document.getElementById("shareDateInput").value);
+      const blob = new Blob([formatRekapPlainText(info)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kas-badminton-${info.date}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File .TXT diunduh");
+    });
+
+    document.getElementById("downloadRekapPngBtn").addEventListener("click", () => {
+      const info = buildDailySummary(document.getElementById("shareDateInput").value);
+      downloadRekapCanvasPng(info);
+    });
+
+    // Filter & sort nama pemain
+    document.getElementById("playerFilterInput").addEventListener("input", (e) => {
+      playerFilterQuery = e.target.value || "";
+      renderPlayers();
+    });
+
+    document.getElementById("toggleSortModeBtn").addEventListener("click", () => {
+      state.sortActiveFirst = state.sortActiveFirst === false ? true : false;
+      commit();
+    });
 
     document.getElementById("quickPlayerAddBtn").addEventListener("click", () => {
       const input = document.getElementById("quickPlayerNameInput");
@@ -1126,7 +1722,7 @@
         state.ledger.push({ date, desc: "Kas Kantor", type: "in", amount: officeFund });
       }
       if (patungan > 0) {
-        state.ledger.push({ date, desc: `Patungan Main (${totalCocks} kok)`, type: "in", amount: patungan });
+        state.ledger.push({ date, desc: `Patungan Main (${totalCocks} kok)`, type: "in", amount: patungan, attendees });
       }
       if (boxCost > 0) {
         state.ledger.push({ date, desc: `Beli Kok (${state.session.boxesBought} box)`, type: "out", amount: boxCost });
@@ -1201,6 +1797,7 @@
       if (!confirm("Reset semua data kas, riwayat sesi, dan pengaturan ke awal?")) return;
       state = createInitialState();
       commit();
+      menuDrawer.classList.remove("open");
       showToast("Semua data direset");
     });
 
