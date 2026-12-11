@@ -47,7 +47,8 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 0 0 92px 0;
+      padding: 0 0 112px 0;
+      overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
@@ -184,6 +185,15 @@
       outline: none;
       transition: all 0.15s ease;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    input[type="date"] {
+      display: block;
+      min-height: 42px;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     button {
@@ -240,7 +250,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -261,7 +271,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -271,6 +281,7 @@
       border-radius: var(--radius);
       padding: 14px 16px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .stat-label {
@@ -295,6 +306,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
     .card-header {
@@ -312,9 +324,14 @@
 
     .sym-grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       width: 100%;
+    }
+
+    .sym-grid-2 > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .sym-grid-2 .span-full {
@@ -323,7 +340,7 @@
 
     .quick-add-grid {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -342,6 +359,7 @@
       flex-direction: column;
       gap: 5px;
       width: 100%;
+      min-width: 0;
     }
 
     .field label {
@@ -360,6 +378,7 @@
       height: 44px;
       padding: 0 12px;
       overflow: hidden;
+      min-width: 0;
     }
 
     .date-picker-box:hover {
@@ -374,6 +393,9 @@
       color: var(--text);
       pointer-events: none;
       z-index: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .date-native-overlay {
@@ -427,6 +449,7 @@
       padding: 4px 8px;
       height: 42px;
       width: 100%;
+      min-width: 0;
     }
 
     .checkbox-row {
@@ -441,7 +464,15 @@
       user-select: none;
       height: 42px;
       width: 100%;
+      min-width: 0;
       font-size: 0.85rem;
+      overflow: hidden;
+    }
+
+    .checkbox-row span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .checkbox-row input[type="checkbox"] {
@@ -454,7 +485,7 @@
 
     .player-list {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -464,10 +495,11 @@
       border-radius: 12px;
       padding: 10px 10px;
       display: grid;
-      grid-template-columns: 1fr auto auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
       align-items: center;
       gap: 7px;
       user-select: none;
+      min-width: 0;
       transition: background 0.18s ease, border-color 0.18s ease;
     }
 
@@ -683,7 +715,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       border-radius: 0;
-      padding: 12px 16px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px;
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
       z-index: 45;
     }
@@ -692,7 +724,7 @@
       max-width: 980px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -797,7 +829,7 @@
 
     .rekap-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -823,7 +855,7 @@
 
     .rekap-flow-cols {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -839,7 +871,7 @@
 
     .rekap-cols {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -870,7 +902,7 @@
 
     .toast {
       position: fixed;
-      bottom: 82px;
+      bottom: 92px;
       right: 18px;
       background: var(--accent);
       color: #fff;
@@ -893,10 +925,10 @@
 
     @media (max-width: 760px) {
       .rekap-grid, .rekap-flow-cols, .rekap-cols {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .player-list {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
   </style>
