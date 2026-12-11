@@ -51,6 +51,54 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
+    /* LAYAR LOGIN */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .login-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .login-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: -6px;
+    }
+
+    .login-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--danger);
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -93,6 +141,23 @@
       font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+    }
+
+    .sync-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .sync-pill.syncing {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
     }
 
     .content-pad {
@@ -728,7 +793,7 @@
       transform: translateY(10px);
       transition: all 0.2s ease;
       pointer-events: none;
-      z-index: 100;
+      z-index: 250;
     }
 
     .toast.show {
@@ -747,259 +812,311 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand-left">
-        <button type="button" id="openMenuBtn" class="icon-btn" title="Menu Garis Tiga">☰</button>
-        <div class="brand">
-          <h1>Badminton Kas & Kok</h1>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- LAYAR LOGIN -->
+  <div id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <div class="login-title">Badminton Kas & Kok</div>
+      <div class="login-sub">Masuk untuk sinkronisasi data kas antar perangkat</div>
 
-  <div class="app" id="swipeContainer">
-    <div class="content-pad">
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Saldo Kas Aktif</div>
-          <div class="stat-value" id="statSaldo">Rp0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Kok Sesi Ini</div>
-          <div class="stat-value" id="statKokSesi">0 Kok</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Patungan Sesi Ini</div>
-          <div class="stat-value" id="statPatunganSesi">Rp0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Pengeluaran Sesi</div>
-          <div class="stat-value" id="statKeluarSesi">Rp0</div>
-        </div>
-      </section>
+      <div id="loginErrorBox" class="login-error hidden">ID atau Password salah</div>
 
-      <nav class="tabs">
-        <button type="button" class="tab-btn active" data-tab="sesi">Sesi Main</button>
-        <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
-        <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
-      </nav>
-
-      <!-- TAB 1: SESI MAIN -->
-      <main id="tab-sesi" class="card">
-        <div class="card-header">
-          <div class="card-title">Input Sesi Hari Ini</div>
-          <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
-        </div>
-
-        <div class="sym-grid-2">
-          <div class="field span-full">
-            <label for="sessionDate">Tanggal Main</label>
-            <div class="date-picker-box">
-              <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
-              <input type="date" id="sessionDate" class="date-native-overlay" />
-            </div>
-          </div>
-          <div class="field">
-            <label>Beli Box Kok</label>
-            <div class="box-stepper-box">
-              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
-              <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
-              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Jatah Kas Kantor</label>
-            <label class="checkbox-row" for="officeFundCheckbox">
-              <input type="checkbox" id="officeFundCheckbox" />
-              <span id="officeFundLabel">Kas Kantor (Rp250.000)</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="quick-add-grid">
-          <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru..." />
-          <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah</button>
-        </div>
-
-        <div class="player-list" id="playerList"></div>
-
-        <div class="card" style="background: var(--surface-2); padding: 14px;">
-          <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
-          <div class="sym-grid-2">
-            <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" />
-            <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" />
-            <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Biaya</button>
-          </div>
-          <div class="extra-list" id="extraList"></div>
-        </div>
-      </main>
-
-      <!-- TAB 2: KAS BADMINTON -->
-      <section id="tab-kas" class="card hidden">
-        <div class="card-header">
-          <div class="card-title">Buku Kas Badminton</div>
-        </div>
-
-        <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
-
-        <div class="field">
-          <label for="kasFilterSelect">Filter Kategori Kas</label>
-          <select id="kasFilterSelect">
-            <option value="all">Semua Transaksi</option>
-            <option value="in">Pemasukan</option>
-            <option value="out">Pengeluaran</option>
-            <option value="patungan">Patungan Main</option>
-            <option value="belum">Ada yang Belum Bayar</option>
-            <option value="lunas">Sudah Lunas Semua</option>
-          </select>
-        </div>
-
-        <div class="sym-grid-2">
-          <input type="date" id="manualLedgerDate" />
-          <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
-          <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
-          <select id="manualLedgerType">
-            <option value="in">Pemasukan</option>
-            <option value="out">Pengeluaran</option>
-          </select>
-          <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Catat</button>
-        </div>
-
-        <div class="ledger-groups" id="ledgerList"></div>
-      </section>
-
-      <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
-      <section id="tab-pengaturan" class="card hidden">
-        <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
-        <div class="sym-grid-2">
-          <div class="field">
-            <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
-            <input type="number" id="pricePerCockInput" min="0" step="500" />
-          </div>
-          <div class="field">
-            <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
-            <input type="number" id="boxPriceInput" min="0" step="1000" />
-          </div>
-          <div class="field span-full">
-            <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
-            <input type="number" id="officeFundAmountInput" min="0" step="5000" />
-          </div>
-        </div>
-
-        <div class="quick-add-grid">
-          <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
-          <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
-        </div>
-
-        <div id="managePlayersList" class="extra-list"></div>
-      </section>
-    </div>
-  </div>
-
-  <!-- STICKY BAR BAWAH LAYAR -->
-  <div class="sticky-bottom-bar">
-    <div class="sticky-bottom-inner">
-      <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
-      <button type="button" id="finishSessionBtn" class="primary">Simpan & Share</button>
-    </div>
-  </div>
-
-  <!-- DRAWER GARIS TIGA -->
-  <div class="drawer-backdrop" id="menuDrawer">
-    <div class="drawer-panel">
-      <div class="card-header">
-        <div class="card-title">Menu & Riwayat</div>
-        <button type="button" id="closeMenuBtn" class="icon-btn">✕</button>
-      </div>
-
-      <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
-        <div class="card-title" style="font-size: 0.95rem;">Tampilan & Backup JSON</div>
-        <div class="sym-grid-2">
-          <button type="button" id="themeToggleBtn" class="span-full">Ganti Tema (Gelap / Terang)</button>
-          <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
-          <button type="button" id="importJsonBtn">Import JSON</button>
-          <input type="file" id="importJsonFile" accept=".json" class="hidden" />
-          <button type="button" id="factoryResetBtn" class="danger span-full">Reset Semua Data</button>
-        </div>
-      </div>
-
-      <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
-        <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan</div>
-        <div class="history-list" id="historyList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL REKAP KAS HARI INI -->
-  <div class="modal-backdrop" id="shareTodayModal">
-    <div class="modal-card">
-      <div class="card-header">
-        <div class="card-title">Rekap Kas Hari Ini</div>
-        <button type="button" id="closeShareTodayBtn" class="icon-btn">✕</button>
+      <div class="field">
+        <label for="loginUserId">ID Pengguna</label>
+        <input type="text" id="loginUserId" placeholder="Masukkan ID" required />
       </div>
 
       <div class="field">
-        <label for="shareDateInput">Pilih Tanggal Rekap</label>
-        <div class="date-picker-box">
-          <span id="shareDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
-          <input type="date" id="shareDateInput" class="date-native-overlay" />
-        </div>
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Masukkan Password" required />
       </div>
 
-      <div class="rekap-sheet" id="rekapSheet">
-        <div class="rekap-top">
-          <div>
-            <div style="font-weight:700;font-size:1rem;">KAS BADMINTON</div>
-            <div id="rekapDateText" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">-</div>
-          </div>
-          <span class="badge badge-in" id="rekapCockBadge">0 Kok</span>
-        </div>
+      <label class="checkbox-row" for="autoLoginCheckbox">
+        <input type="checkbox" id="autoLoginCheckbox" checked />
+        <span>Auto login di perangkat ini</span>
+      </label>
 
-        <div class="rekap-grid">
-          <div class="rekap-box">
-            <span>Kas Awal</span>
-            <strong id="rekapKasAwal">Rp0</strong>
-          </div>
-          <div class="rekap-box">
-            <span>Sisa Kas Akhir</span>
-            <strong id="rekapSisaKas">Rp0</strong>
-          </div>
-          <div class="rekap-box">
-            <span>Total Pemasukan</span>
-            <strong id="rekapMasuk" style="color:var(--accent);">Rp0</strong>
-          </div>
-          <div class="rekap-box">
-            <span>Total Pengeluaran</span>
-            <strong id="rekapKeluar" style="color:var(--danger);">Rp0</strong>
+      <button type="submit" id="loginSubmitBtn" class="primary">Masuk</button>
+    </form>
+  </div>
+
+  <!-- KONTEN APLIKASI UTAMA -->
+  <div id="appWrapper" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="brand-left">
+          <button type="button" id="openMenuBtn" class="icon-btn" title="Menu Garis Tiga">☰</button>
+          <div class="brand">
+            <h1>Badminton Kas & Kok</h1>
           </div>
         </div>
+        <span id="cloudSyncBadge" class="sync-pill">Cloud Aktif</span>
+      </div>
+    </header>
 
-        <div class="rekap-cols">
-          <div class="rekap-col">
-            <div class="rekap-col-title">Siapa Aja yang Main</div>
-            <div id="rekapMainList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    <div class="app" id="swipeContainer">
+      <div class="content-pad">
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Saldo Kas Aktif</div>
+            <div class="stat-value" id="statSaldo">Rp0</div>
           </div>
-          <div class="rekap-col">
-            <div class="rekap-col-title">Siapa Aja yang Belum Bayar</div>
-            <div id="rekapBelumBayarList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          <div class="stat-card">
+            <div class="stat-label">Kok Sesi Ini</div>
+            <div class="stat-value" id="statKokSesi">0 Kok</div>
           </div>
+          <div class="stat-card">
+            <div class="stat-label">Patungan Sesi Ini</div>
+            <div class="stat-value" id="statPatunganSesi">Rp0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pengeluaran Sesi</div>
+            <div class="stat-value" id="statKeluarSesi">Rp0</div>
+          </div>
+        </section>
+
+        <nav class="tabs">
+          <button type="button" class="tab-btn active" data-tab="sesi">Sesi Main</button>
+          <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
+          <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
+        </nav>
+
+        <!-- TAB 1: SESI MAIN -->
+        <main id="tab-sesi" class="card">
+          <div class="card-header">
+            <div class="card-title">Input Sesi Hari Ini</div>
+            <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
+          </div>
+
+          <div class="sym-grid-2">
+            <div class="field span-full">
+              <label for="sessionDate">Tanggal Main</label>
+              <div class="date-picker-box">
+                <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
+                <input type="date" id="sessionDate" class="date-native-overlay" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Beli Box Kok</label>
+              <div class="box-stepper-box">
+                <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
+                <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
+                <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Jatah Kas Kantor</label>
+              <label class="checkbox-row" for="officeFundCheckbox">
+                <input type="checkbox" id="officeFundCheckbox" />
+                <span id="officeFundLabel">Kas Kantor (Rp250.000)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="quick-add-grid">
+            <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru..." />
+            <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah</button>
+          </div>
+
+          <div class="player-list" id="playerList"></div>
+
+          <div class="card" style="background: var(--surface-2); padding: 14px;">
+            <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
+            <div class="sym-grid-2">
+              <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" />
+              <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" />
+              <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Biaya</button>
+            </div>
+            <div class="extra-list" id="extraList"></div>
+          </div>
+        </main>
+
+        <!-- TAB 2: KAS BADMINTON -->
+        <section id="tab-kas" class="card hidden">
+          <div class="card-header">
+            <div class="card-title">Buku Kas Badminton</div>
+          </div>
+
+          <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
+
+          <div class="field">
+            <label for="kasFilterSelect">Filter Kategori Kas</label>
+            <select id="kasFilterSelect">
+              <option value="all">Semua Transaksi</option>
+              <option value="in">Pemasukan</option>
+              <option value="out">Pengeluaran</option>
+              <option value="patungan">Patungan Main</option>
+              <option value="belum">Ada yang Belum Bayar</option>
+              <option value="lunas">Sudah Lunas Semua</option>
+            </select>
+          </div>
+
+          <div class="sym-grid-2">
+            <input type="date" id="manualLedgerDate" />
+            <input type="text" id="manualLedgerDesc" placeholder="Catatan manual..." />
+            <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
+            <select id="manualLedgerType">
+              <option value="in">Pemasukan</option>
+              <option value="out">Pengeluaran</option>
+            </select>
+            <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Catat</button>
+          </div>
+
+          <div class="ledger-groups" id="ledgerList"></div>
+        </section>
+
+        <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
+        <section id="tab-pengaturan" class="card hidden">
+          <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
+          <div class="sym-grid-2">
+            <div class="field">
+              <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
+              <input type="number" id="pricePerCockInput" min="0" step="500" />
+            </div>
+            <div class="field">
+              <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
+              <input type="number" id="boxPriceInput" min="0" step="1000" />
+            </div>
+            <div class="field span-full">
+              <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
+              <input type="number" id="officeFundAmountInput" min="0" step="5000" />
+            </div>
+          </div>
+
+          <div class="quick-add-grid">
+            <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
+            <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
+          </div>
+
+          <div id="managePlayersList" class="extra-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- STICKY BAR BAWAH LAYAR -->
+    <div class="sticky-bottom-bar">
+      <div class="sticky-bottom-inner">
+        <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
+        <button type="button" id="finishSessionBtn" class="primary">Simpan & Share</button>
+      </div>
+    </div>
+
+    <!-- DRAWER GARIS TIGA -->
+    <div class="drawer-backdrop" id="menuDrawer">
+      <div class="drawer-panel">
+        <div class="card-header">
+          <div class="card-title">Menu & Riwayat</div>
+          <button type="button" id="closeMenuBtn" class="icon-btn">✕</button>
+        </div>
+
+        <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
+          <div class="card-title" style="font-size: 0.95rem;">Akun, Tampilan & Backup</div>
+          <div class="sym-grid-2">
+            <button type="button" id="themeToggleBtn" class="span-full">Ganti Tema (Gelap / Terang)</button>
+            <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
+            <button type="button" id="importJsonBtn">Import JSON</button>
+            <input type="file" id="importJsonFile" accept=".json" class="hidden" />
+            <button type="button" id="logoutBtn">Keluar Akun (Logout)</button>
+            <button type="button" id="factoryResetBtn" class="danger">Reset Semua Data</button>
+          </div>
+        </div>
+
+        <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
+          <div class="card-title" style="font-size: 0.95rem;">Riwayat Sesi Tersimpan</div>
+          <div class="history-list" id="historyList"></div>
         </div>
       </div>
+    </div>
 
-      <div class="sym-grid-2">
-        <button type="button" id="shareWaBtn" class="primary span-full">Share</button>
-        <button type="button" id="copyRekapTextBtn">Salin Teks</button>
-        <button type="button" id="downloadRekapTxtBtn">Download .TXT</button>
-        <button type="button" id="downloadRekapPngBtn" class="span-full">Download Gambar (PNG)</button>
+    <!-- MODAL REKAP KAS HARI INI -->
+    <div class="modal-backdrop" id="shareTodayModal">
+      <div class="modal-card">
+        <div class="card-header">
+          <div class="card-title">Rekap Kas Hari Ini</div>
+          <button type="button" id="closeShareTodayBtn" class="icon-btn">✕</button>
+        </div>
+
+        <div class="field">
+          <label for="shareDateInput">Pilih Tanggal Rekap</label>
+          <div class="date-picker-box">
+            <span id="shareDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
+            <input type="date" id="shareDateInput" class="date-native-overlay" />
+          </div>
+        </div>
+
+        <div class="rekap-sheet" id="rekapSheet">
+          <div class="rekap-top">
+            <div>
+              <div style="font-weight:700;font-size:1rem;">KAS BADMINTON</div>
+              <div id="rekapDateText" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">-</div>
+            </div>
+            <span class="badge badge-in" id="rekapCockBadge">0 Kok</span>
+          </div>
+
+          <div class="rekap-grid">
+            <div class="rekap-box">
+              <span>Kas Awal</span>
+              <strong id="rekapKasAwal">Rp0</strong>
+            </div>
+            <div class="rekap-box">
+              <span>Sisa Kas Akhir</span>
+              <strong id="rekapSisaKas">Rp0</strong>
+            </div>
+            <div class="rekap-box">
+              <span>Total Pemasukan</span>
+              <strong id="rekapMasuk" style="color:var(--accent);">Rp0</strong>
+            </div>
+            <div class="rekap-box">
+              <span>Total Pengeluaran</span>
+              <strong id="rekapKeluar" style="color:var(--danger);">Rp0</strong>
+            </div>
+          </div>
+
+          <div class="rekap-cols">
+            <div class="rekap-col">
+              <div class="rekap-col-title">Siapa Aja yang Main</div>
+              <div id="rekapMainList" style="display:flex;flex-direction:column;gap:5px;"></div>
+            </div>
+            <div class="rekap-col">
+              <div class="rekap-col-title">Siapa Aja yang Belum Bayar</div>
+              <div id="rekapBelumBayarList" style="display:flex;flex-direction:column;gap:5px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sym-grid-2">
+          <button type="button" id="shareWaBtn" class="primary span-full">Share</button>
+          <button type="button" id="copyRekapTextBtn">Salin Teks</button>
+          <button type="button" id="downloadRekapTxtBtn">Download .TXT</button>
+          <button type="button" id="downloadRekapPngBtn" class="span-full">Download Gambar (PNG)</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    const STORAGE_KEY = "badminton_kas_local_v10";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvjsTGS9tUu9HS6PMA2elBwe7KEfqKkV4",
+      authDomain: "kas-badminton-38444.firebaseapp.com",
+      projectId: "kas-badminton-38444",
+      storageBucket: "kas-badminton-38444.firebasestorage.app",
+      messagingSenderId: "672661015006",
+      appId: "1:672661015006:web:e05ba0757716f66851b54f",
+      measurementId: "G-VJ5N8B8LQQ"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp);
+    const CLOUD_DOC_REF = doc(db, "badminton_kas", "shared_state");
+
+    const ADMIN_ID = "Admin";
+    const ADMIN_PASS = "0000";
+    const AUTH_LOCAL_KEY = "badminton_kas_autologin_v1";
+    const STORAGE_KEY = "badminton_kas_local_v11";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
@@ -1007,6 +1124,10 @@
       "Yadi", "Padlan", "Fredi", "Nabil", "Asep dikdik",
       "Totong", "Fajar lokalan", "Fakar tkbm", "Dea", "Wahyudin"
     ];
+
+    let isAuthenticated = false;
+    let unsubscribeCloud = null;
+    let lastSyncedJson = "";
 
     function todayISO() {
       const d = new Date();
@@ -1037,6 +1158,13 @@
       setTimeout(() => el.classList.remove("show"), 1700);
     }
 
+    function setSyncBadge(text, isBusy) {
+      const badge = document.getElementById("cloudSyncBadge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.classList.toggle("syncing", Boolean(isBusy));
+    }
+
     function createInitialState() {
       return {
         theme: "dark",
@@ -1064,19 +1192,31 @@
       };
     }
 
-    let state = loadState();
+    function mergeWithDefaults(parsed) {
+      const base = createInitialState();
+      if (!parsed || typeof parsed !== "object") return base;
+      return {
+        ...base,
+        ...parsed,
+        settings: { ...base.settings, ...(parsed.settings || {}) },
+        session: {
+          ...base.session,
+          ...(parsed.session || {}),
+          extras: Array.isArray(parsed.session?.extras) ? parsed.session.extras : []
+        },
+        players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players : base.players,
+        sessionsHistory: Array.isArray(parsed.sessionsHistory) ? parsed.sessionsHistory : [],
+        ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
+      };
+    }
 
-    function loadState() {
+    let state = loadLocalState();
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        return {
-          ...createInitialState(),
-          ...parsed,
-          settings: { ...createInitialState().settings, ...(parsed.settings || {}) },
-          session: { ...createInitialState().session, ...(parsed.session || {}) }
-        };
+        return mergeWithDefaults(JSON.parse(raw));
       } catch {
         return createInitialState();
       }
@@ -1088,10 +1228,149 @@
       } catch (e) {}
     }
 
-    function commit() {
+    function getCloudPayload() {
+      return {
+        settings: state.settings,
+        players: state.players,
+        session: state.session,
+        sessionsHistory: state.sessionsHistory,
+        ledger: state.ledger,
+        updatedAt: Date.now()
+      };
+    }
+
+    async function pushToCloud() {
+      if (!isAuthenticated) return;
+      const payload = getCloudPayload();
+      const comparable = JSON.stringify({
+        settings: payload.settings,
+        players: payload.players,
+        session: payload.session,
+        sessionsHistory: payload.sessionsHistory,
+        ledger: payload.ledger
+      });
+      if (comparable === lastSyncedJson) return;
+      lastSyncedJson = comparable;
+      setSyncBadge("Menyimpan...", true);
+      try {
+        await setDoc(CLOUD_DOC_REF, payload);
+        setSyncBadge("Cloud Tersimpan", false);
+      } catch (err) {
+        console.error(err);
+        setSyncBadge("Offline / Gagal Sync", true);
+      }
+    }
+
+    async function startCloudSync() {
+      setSyncBadge("Memuat Cloud...", true);
+      try {
+        const snap = await getDoc(CLOUD_DOC_REF);
+        if (snap.exists()) {
+          const remote = snap.data();
+          state = mergeWithDefaults({
+            ...remote,
+            theme: state.theme,
+            activeTab: state.activeTab,
+            kasFilter: state.kasFilter
+          });
+          lastSyncedJson = JSON.stringify({
+            settings: state.settings,
+            players: state.players,
+            session: state.session,
+            sessionsHistory: state.sessionsHistory,
+            ledger: state.ledger
+          });
+          saveLocal();
+          renderAll();
+        } else {
+          await pushToCloud();
+        }
+        setSyncBadge("Cloud Aktif", false);
+      } catch (err) {
+        console.error(err);
+        setSyncBadge("Mode Offline", true);
+      }
+
+      if (unsubscribeCloud) unsubscribeCloud();
+      unsubscribeCloud = onSnapshot(CLOUD_DOC_REF, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const remote = docSnap.data();
+        const merged = mergeWithDefaults({
+          ...remote,
+          theme: state.theme,
+          activeTab: state.activeTab,
+          kasFilter: state.kasFilter
+        });
+        const comparable = JSON.stringify({
+          settings: merged.settings,
+          players: merged.players,
+          session: merged.session,
+          sessionsHistory: merged.sessionsHistory,
+          ledger: merged.ledger
+        });
+        if (comparable === lastSyncedJson) return;
+        lastSyncedJson = comparable;
+        state = merged;
+        saveLocal();
+        renderAll();
+        setSyncBadge("Cloud Aktif", false);
+      });
+    }
+
+    function commit(syncCloud = true) {
       saveLocal();
       renderAll();
+      if (syncCloud) {
+        pushToCloud();
+      }
     }
+
+    function enterApp(rememberDevice) {
+      isAuthenticated = true;
+      if (rememberDevice) {
+        localStorage.setItem(AUTH_LOCAL_KEY, "1");
+      } else {
+        localStorage.removeItem(AUTH_LOCAL_KEY);
+      }
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appWrapper").classList.remove("hidden");
+      renderAll();
+      startCloudSync();
+    }
+
+    function logoutApp() {
+      isAuthenticated = false;
+      localStorage.removeItem(AUTH_LOCAL_KEY);
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+      menuDrawer.classList.remove("open");
+      document.getElementById("appWrapper").classList.add("hidden");
+      document.getElementById("loginUserId").value = "";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginErrorBox").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      showToast("Berhasil keluar akun");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const uid = document.getElementById("loginUserId").value.trim();
+      const pwd = document.getElementById("loginPassword").value.trim();
+      const remember = document.getElementById("autoLoginCheckbox").checked;
+      const errBox = document.getElementById("loginErrorBox");
+
+      if (uid === ADMIN_ID && pwd === ADMIN_PASS) {
+        errBox.classList.add("hidden");
+        enterApp(remember);
+        showToast("Login berhasil!");
+      } else {
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", logoutApp);
 
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
@@ -1143,7 +1422,6 @@
         `Masuk: ${formatIDR(totalPatungan + officeIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
     }
 
-    /* Foto 1: Yang main naik ke atas, urutan antar pemain tetap sesuai daftar, yang belum main di bawah */
     function getSortedPlayers() {
       const playing = state.players.filter((p) => Number(p.cocks || 0) > 0);
       const notPlaying = state.players.filter((p) => Number(p.cocks || 0) <= 0);
@@ -1759,7 +2037,7 @@
 
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
-      commit();
+      commit(false);
     });
 
     document.getElementById("sessionDate").addEventListener("change", (e) => {
@@ -1898,7 +2176,7 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          state = { ...createInitialState(), ...imported };
+          state = mergeWithDefaults(imported);
           commit();
           showToast("Data JSON berhasil di-import");
         } catch {
@@ -1916,7 +2194,11 @@
       showToast("Semua data direset");
     });
 
-    renderAll();
+    // Cek Auto-Login saat halaman pertama dibuka
+    document.documentElement.setAttribute("data-theme", state.theme || "dark");
+    if (localStorage.getItem(AUTH_LOCAL_KEY) === "1") {
+      enterApp(true);
+    }
   </script>
 </body>
 </html>
