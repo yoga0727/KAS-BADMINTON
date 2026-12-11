@@ -191,6 +191,7 @@
 
     input[type="date"] {
       display: block;
+      height: 42px;
       min-height: 42px;
       -webkit-appearance: none;
       appearance: none;
@@ -327,6 +328,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       width: 100%;
+      align-items: end;
     }
 
     .sym-grid-2 > * {
@@ -357,7 +359,8 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      justify-content: flex-end;
+      gap: 6px;
       width: 100%;
       min-width: 0;
     }
@@ -365,6 +368,20 @@
     .field label {
       font-size: 0.8rem;
       color: var(--muted);
+      line-height: 1.25;
+      min-height: 2.5em;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .field.span-full label {
+      min-height: auto;
+    }
+
+    .field > input,
+    .field > select {
+      height: 42px;
+      flex-shrink: 0;
     }
 
     .date-picker-box {
@@ -945,12 +962,12 @@
 
       <div id="loginErrorBox" class="login-error hidden">ID atau Password salah</div>
 
-      <div class="field">
+      <div class="field span-full">
         <label for="loginUserId">ID Pengguna</label>
         <input type="text" id="loginUserId" placeholder="Masukkan ID" required />
       </div>
 
-      <div class="field">
+      <div class="field span-full">
         <label for="loginPassword">Password</label>
         <input type="password" id="loginPassword" placeholder="Masukkan Password" required />
       </div>
@@ -1065,7 +1082,7 @@
 
           <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
 
-          <div class="field">
+          <div class="field span-full">
             <label for="kasFilterSelect">Filter Kategori Kas</label>
             <select id="kasFilterSelect">
               <option value="all">Semua Transaksi</option>
@@ -1163,7 +1180,7 @@
           <button type="button" id="closeShareTodayBtn" class="icon-btn">✕</button>
         </div>
 
-        <div class="field">
+        <div class="field span-full">
           <label for="shareDateInput">Pilih Tanggal Rekap</label>
           <div class="date-picker-box">
             <span id="shareDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
