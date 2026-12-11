@@ -47,7 +47,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 16px 16px 92px 16px;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
@@ -67,7 +67,6 @@
       padding: 16px 20px;
       box-shadow: var(--shadow);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -83,19 +82,6 @@
       font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     button, input, select {
@@ -116,6 +102,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-align: center;
     }
 
     button:hover {
@@ -166,9 +153,10 @@
       box-shadow: var(--shadow);
     }
 
+    /* 4 kotak 2 kolom x 2 baris */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
@@ -225,13 +213,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-    }
-
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
     }
 
     .controls-bar {
@@ -371,6 +352,31 @@
       gap: 10px;
     }
 
+    /* 6 tab navigasi simetris penuh kiri-kanan dan rata tengah di buku kas */
+    .kas-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .kas-subtab-btn {
+      width: 100%;
+      padding: 10px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      text-align: center;
+      justify-content: center;
+    }
+
+    .kas-subtab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     details.ledger-dropdown {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -489,14 +495,25 @@
       gap: 8px;
     }
 
-    .footer-save-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 10px;
+    /* Sticky bar bawah layar agar Reset Sesi & Simpan & Share selalu muncul */
+    .sticky-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
       border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 45;
+    }
+
+    .sticky-bottom-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
     .badge {
@@ -655,7 +672,6 @@
       gap: 8px;
     }
 
-    /* Grid tombol simetris penuh kiri-kanan */
     .sym-actions-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -669,7 +685,7 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 74px;
       right: 18px;
       background: var(--accent);
       color: #fff;
@@ -691,7 +707,7 @@
     }
 
     @media (max-width: 760px) {
-      .stats-grid, .rekap-grid, .rekap-cols {
+      .rekap-grid, .rekap-cols {
         grid-template-columns: 1fr;
       }
       .player-list {
@@ -707,11 +723,7 @@
         <button type="button" id="openMenuBtn" class="icon-btn" title="Menu Garis Tiga">☰</button>
         <div class="brand">
           <h1>Badminton Kas & Kok</h1>
-          <p id="saveStatusText">Auto-save otomatis • Yang main otomatis di atas</p>
         </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" id="themeToggleBtn" class="icon-btn" title="Ganti Tema">🌓</button>
       </div>
     </header>
 
@@ -744,6 +756,7 @@
     <main id="tab-sesi" class="card">
       <div class="card-header">
         <div class="card-title">Input Sesi Hari Ini</div>
+        <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
       </div>
 
       <div class="card" style="background: var(--surface-2); padding: 14px;">
@@ -785,27 +798,24 @@
         <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah Orang</button>
       </div>
 
-      <div class="filter-bar">
-        <input type="text" id="playerFilterInput" placeholder="Filter nama pemain..." />
-        <button type="button" id="toggleSortModeBtn">Urutan: Main di Atas</button>
-      </div>
-
       <div class="player-list" id="playerList"></div>
-
-      <div class="footer-save-bar">
-        <div id="sessionSummaryNote" style="font-size: 0.88rem; color: var(--muted);"></div>
-        <div class="sym-actions-grid">
-          <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
-          <button type="button" id="finishSessionBtn" class="primary">Simpan & Share ke WA</button>
-        </div>
-      </div>
     </main>
 
     <!-- TAB 2: KAS BADMINTON -->
     <section id="tab-kas" class="card hidden">
       <div class="card-header">
-        <div class="card-title">Buku Kas Badminton (Terpisah per Tanggal)</div>
+        <div class="card-title">Buku Kas Badminton</div>
         <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
+      </div>
+
+      <!-- 6 Tab Navigasi Simetris Penuh Kiri-Kanan & Rata Tengah -->
+      <div class="kas-subtabs">
+        <button type="button" class="kas-subtab-btn active" data-kas-filter="all">Semua</button>
+        <button type="button" class="kas-subtab-btn" data-kas-filter="in">Masuk</button>
+        <button type="button" class="kas-subtab-btn" data-kas-filter="out">Keluar</button>
+        <button type="button" class="kas-subtab-btn" data-kas-filter="patungan">Patungan</button>
+        <button type="button" class="kas-subtab-btn" data-kas-filter="belum">Belum Bayar</button>
+        <button type="button" class="kas-subtab-btn" data-kas-filter="lunas">Lunas</button>
       </div>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -849,7 +859,15 @@
     </section>
   </div>
 
-  <!-- DRAWER GARIS TIGA -->
+  <!-- STICKY BAR BAWAH LAYAR -->
+  <div class="sticky-bottom-bar">
+    <div class="sticky-bottom-inner">
+      <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
+      <button type="button" id="finishSessionBtn" class="primary">Simpan & Share</button>
+    </div>
+  </div>
+
+  <!-- DRAWER GARIS TIGA (TEMA, EXPORT/IMPORT JSON, RIWAYAT, RESET) -->
   <div class="drawer-backdrop" id="menuDrawer">
     <div class="drawer-panel">
       <div class="card-header">
@@ -858,8 +876,9 @@
       </div>
 
       <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
-        <div class="card-title" style="font-size: 0.95rem;">Backup & Data JSON</div>
+        <div class="card-title" style="font-size: 0.95rem;">Tampilan & Backup JSON</div>
         <div class="sym-actions-grid">
+          <button type="button" id="themeToggleBtn" class="span-full">Ganti Tema (Gelap / Terang)</button>
           <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
           <button type="button" id="importJsonBtn">Import JSON</button>
           <input type="file" id="importJsonFile" accept=".json" class="hidden" />
@@ -874,11 +893,11 @@
     </div>
   </div>
 
-  <!-- MODAL SHARE & DOWNLOAD KAS HARI INI -->
+  <!-- MODAL REKAP KAS HARI INI -->
   <div class="modal-backdrop" id="shareTodayModal">
     <div class="modal-card">
       <div class="card-header">
-        <div class="card-title">Rekap Kas Hari Ini (Simetris)</div>
+        <div class="card-title">Rekap Kas Hari Ini</div>
         <button type="button" id="closeShareTodayBtn" class="icon-btn">✕</button>
       </div>
 
@@ -891,7 +910,7 @@
         <div class="rekap-top">
           <div>
             <div style="font-weight:700;font-size:1rem;">KAS BADMINTON HARIAN</div>
-            <div id="rekapDateText" style="font-size:0.82rem;color:var(--muted);">Tanggal: -</div>
+            <div id="rekapDateText" style="font-size:0.84rem;color:var(--muted);margin-top:2px;">-</div>
           </div>
           <span class="badge badge-in" id="rekapCockBadge">0 Kok</span>
         </div>
@@ -928,7 +947,7 @@
       </div>
 
       <div class="sym-actions-grid">
-        <button type="button" id="shareWaBtn" class="primary span-full">Share ke WhatsApp</button>
+        <button type="button" id="shareWaBtn" class="primary span-full">Share</button>
         <button type="button" id="copyRekapTextBtn">Salin Teks</button>
         <button type="button" id="downloadRekapTxtBtn">Download .TXT</button>
         <button type="button" id="downloadRekapPngBtn" class="span-full">Download Gambar (PNG)</button>
@@ -939,7 +958,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v3";
+    const STORAGE_KEY = "badminton_kas_local_v4";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
@@ -951,6 +970,18 @@
       const d = new Date();
       const offset = d.getTimezoneOffset() * 60000;
       return new Date(d - offset).toISOString().slice(0, 10);
+    }
+
+    function formatFullIndonesianDate(dateStr) {
+      const parts = String(dateStr || todayISO()).split("-");
+      if (parts.length !== 3) return dateStr || todayISO();
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dt.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
     }
 
     function formatIDR(num) {
@@ -968,7 +999,7 @@
       return {
         theme: "dark",
         activeTab: "sesi",
-        sortActiveFirst: true,
+        kasFilter: "all",
         settings: {
           pricePerCock: 4000,
           boxPrice: 195000,
@@ -992,7 +1023,6 @@
     }
 
     let state = loadState();
-    let playerFilterQuery = "";
 
     function loadState() {
       try {
@@ -1038,6 +1068,13 @@
       });
     }
 
+    function applyKasSubtabUI() {
+      const filter = state.kasFilter || "all";
+      document.querySelectorAll(".kas-subtab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.kasFilter === filter);
+      });
+    }
+
     function getSaldoKas() {
       return state.ledger.reduce((acc, item) => {
         return item.type === "in" ? acc + Number(item.amount) : acc - Number(item.amount);
@@ -1071,25 +1108,23 @@
         `Masuk: ${formatIDR(totalPatungan + officeIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
     }
 
-    function getSortedFilteredPlayers() {
-      const q = playerFilterQuery.trim().toLowerCase();
-      const list = state.players.filter((p) => !q || p.name.toLowerCase().includes(q));
-      if (state.sortActiveFirst !== false) {
-        list.sort((a, b) => {
-          const aActive = Number(a.cocks || 0) > 0 ? 1 : 0;
-          const bActive = Number(b.cocks || 0) > 0 ? 1 : 0;
-          if (bActive !== aActive) return bActive - aActive;
-          return Number(b.cocks || 0) - Number(a.cocks || 0);
-        });
-      }
+    // Pemain yang mengisi kok (cocks > 0) otomatis di atas, yang tidak mengisi kok turun ke bawah
+    function getSortedPlayers() {
+      const list = [...state.players];
+      list.sort((a, b) => {
+        const aActive = Number(a.cocks || 0) > 0 ? 1 : 0;
+        const bActive = Number(b.cocks || 0) > 0 ? 1 : 0;
+        if (bActive !== aActive) return bActive - aActive;
+        return Number(b.cocks || 0) - Number(a.cocks || 0);
+      });
       return list;
     }
 
     function renderPlayers() {
       const container = document.getElementById("playerList");
-      const list = getSortedFilteredPlayers();
+      const list = getSortedPlayers();
       if (!list.length) {
-        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Tidak ada nama yang cocok dengan filter.</div>`;
+        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada pemain.</div>`;
         return;
       }
 
@@ -1153,7 +1188,7 @@
           <details class="session-dropdown">
             <summary>
               <span>
-                <strong>${escapeHtml(h.date)}</strong> • ${attendees.length} main • ${h.totalCocks} kok • ${formatIDR(h.patungan)}
+                <strong>${escapeHtml(formatFullIndonesianDate(h.date))}</strong> • ${attendees.length} main • ${h.totalCocks} kok • ${formatIDR(h.patungan)}
               </span>
               <span class="dropdown-chevron">▼ (${attendees.length})</span>
             </summary>
@@ -1166,7 +1201,19 @@
       }).join("");
     }
 
+    function matchesKasFilter(item, filter) {
+      const hasAttendees = Array.isArray(item.attendees) && item.attendees.length > 0;
+      if (filter === "in") return item.type === "in";
+      if (filter === "out") return item.type === "out";
+      if (filter === "patungan") return hasAttendees;
+      if (filter === "belum") return hasAttendees && item.attendees.some((a) => !a.paid);
+      if (filter === "lunas") return hasAttendees && item.attendees.every((a) => Boolean(a.paid));
+      return true;
+    }
+
     function renderLedger() {
+      applyKasSubtabUI();
+      const filter = state.kasFilter || "all";
       const container = document.getElementById("ledgerList");
       if (!state.ledger.length) {
         container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada transaksi kas.</div>`;
@@ -1185,7 +1232,9 @@
       grouped.forEach((items, dateKey) => {
         let dayIn = 0;
         let dayOut = 0;
-        const rowsHtml = items.map((item) => {
+        const filteredRows = [];
+
+        items.forEach((item) => {
           const amt = Number(item.amount || 0);
           if (item.type === "in") {
             running += amt;
@@ -1194,6 +1243,8 @@
             running -= amt;
             dayOut += amt;
           }
+
+          if (!matchesKasFilter(item, filter)) return;
 
           const hasAttendees = Array.isArray(item.attendees) && item.attendees.length > 0;
           if (hasAttendees) {
@@ -1204,7 +1255,7 @@
               </div>
             `).join("");
 
-            return `
+            filteredRows.push(`
               <details class="ledger-dropdown">
                 <summary>
                   <div>
@@ -1220,37 +1271,40 @@
                 </summary>
                 <div class="ledger-dropdown-body">${chips}</div>
               </details>
-            `;
+            `);
+          } else {
+            filteredRows.push(`
+              <div class="ledger-simple-row">
+                <div>
+                  <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
+                  <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
+                  <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(running)}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
+                  <button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>
+                </div>
+              </div>
+            `);
           }
+        });
 
-          return `
-            <div class="ledger-simple-row">
-              <div>
-                <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
-                <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
-                <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(running)}</div>
+        if (filteredRows.length) {
+          html += `
+            <div class="date-group">
+              <div class="date-group-header">
+                <span>📅 ${escapeHtml(formatFullIndonesianDate(dateKey))}</span>
+                <span style="font-size: 0.82rem; font-weight: 600;">
+                  Masuk: ${formatIDR(dayIn)} • Keluar: ${formatIDR(dayOut)}
+                </span>
               </div>
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
-                <button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>
-              </div>
+              <div class="date-group-body">${filteredRows.join("")}</div>
             </div>
           `;
-        }).join("");
-
-        html += `
-          <div class="date-group">
-            <div class="date-group-header">
-              <span>📅 Tanggal: ${escapeHtml(dateKey)}</span>
-              <span style="font-size: 0.82rem; font-weight: 600;">
-                Masuk: ${formatIDR(dayIn)} • Keluar: ${formatIDR(dayOut)}
-              </span>
-            </div>
-            <div class="date-group-body">${rowsHtml}</div>
-          </div>
-        `;
+        }
       });
-      container.innerHTML = html;
+
+      container.innerHTML = html || `<div style="font-size: 0.84rem; color: var(--muted);">Tidak ada data kas untuk kategori ini.</div>`;
     }
 
     function renderManagePlayers() {
@@ -1300,6 +1354,7 @@
 
       return {
         date: targetDate,
+        fullDate: formatFullIndonesianDate(targetDate),
         kasAwal,
         dayIn,
         dayOut,
@@ -1313,7 +1368,7 @@
     function renderShareModal(dateStr) {
       const info = buildDailySummary(dateStr);
       document.getElementById("shareDateInput").value = info.date;
-      document.getElementById("rekapDateText").textContent = `Tanggal: ${info.date}`;
+      document.getElementById("rekapDateText").textContent = info.fullDate;
       document.getElementById("rekapCockBadge").textContent = `${info.totalCocks} Kok`;
       document.getElementById("rekapKasAwal").textContent = formatIDR(info.kasAwal);
       document.getElementById("rekapSisaKas").textContent = formatIDR(info.sisaKas);
@@ -1341,6 +1396,7 @@
         : `<div style="font-size:0.8rem;color:var(--accent);font-weight:600;">Semua sudah lunas!</div>`;
     }
 
+    // Titik dua (:) disusun lurus rata menggunakan padding spasi pada label
     function formatRekapPlainText(info) {
       const mainLines = info.playersSource.length
         ? info.playersSource.map((a, i) => `${i + 1}. ${a.name} — ${a.cocks} kok (${formatIDR(a.amount)}) [${a.paid ? "Lunas" : "Belum"}]`)
@@ -1351,7 +1407,7 @@
         : ["- Semua sudah lunas"];
 
       return [
-        `KAS BADMINTON — ${info.date}`,
+        `KAS BADMINTON — ${info.fullDate}`,
         `--------------------------------`,
         `Kas Awal       : ${formatIDR(info.kasAwal)}`,
         `Pemasukan      : ${formatIDR(info.dayIn)}`,
@@ -1396,8 +1452,8 @@
       ctx.strokeRect(18, 18, width - 36, height - 36);
 
       ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(`REKAP KAS BADMINTON • ${info.date}`, 38, 60);
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`REKAP KAS • ${info.fullDate}`, 38, 60);
 
       ctx.fillStyle = "#10b981";
       ctx.font = "bold 18px sans-serif";
@@ -1461,8 +1517,6 @@
 
     function renderAll() {
       document.documentElement.setAttribute("data-theme", state.theme || "dark");
-      document.getElementById("toggleSortModeBtn").textContent =
-        state.sortActiveFirst !== false ? "Urutan: Main di Atas" : "Urutan: Default";
       document.getElementById("sessionDate").value = state.session.date || todayISO();
       if (!document.getElementById("manualLedgerDate").value) {
         document.getElementById("manualLedgerDate").value = state.session.date || todayISO();
@@ -1550,14 +1604,12 @@
       downloadRekapCanvasPng(info);
     });
 
-    document.getElementById("playerFilterInput").addEventListener("input", (e) => {
-      playerFilterQuery = e.target.value || "";
-      renderPlayers();
-    });
-
-    document.getElementById("toggleSortModeBtn").addEventListener("click", () => {
-      state.sortActiveFirst = state.sortActiveFirst === false ? true : false;
-      commit();
+    document.querySelectorAll(".kas-subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.kasFilter = btn.dataset.kasFilter || "all";
+        saveLocal();
+        renderLedger();
+      });
     });
 
     document.getElementById("quickPlayerAddBtn").addEventListener("click", () => {
@@ -1762,7 +1814,7 @@
 
       commit();
       const info = buildDailySummary(date);
-      showToast("Sesi disimpan! Membuka WA...");
+      showToast("Sesi disimpan & dibagikan");
       shareToWhatsApp(info);
     });
 
