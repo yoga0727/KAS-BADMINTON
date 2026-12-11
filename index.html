@@ -98,13 +98,13 @@
       flex-wrap: wrap;
     }
 
-    button, input, select, textarea {
+    button, input, select {
       font-size: 0.9rem;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 9px 12px;
+      padding: 10px 12px;
       outline: none;
       transition: all 0.15s ease;
     }
@@ -516,16 +516,10 @@
       color: var(--danger);
     }
 
-    .badge-warn {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--warn);
-    }
-
     .hidden {
       display: none !important;
     }
 
-    /* Drawer / Modal Garis Tiga & Share Rekap */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -585,7 +579,6 @@
       gap: 14px;
     }
 
-    /* Kartu Rekap Simetris untuk Share / Download */
     .rekap-sheet {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -660,6 +653,18 @@
       align-items: center;
       font-size: 0.82rem;
       gap: 8px;
+    }
+
+    /* Grid tombol simetris penuh kiri-kanan */
+    .sym-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sym-actions-grid .span-full {
+      grid-column: 1 / -1;
     }
 
     .toast {
@@ -741,7 +746,6 @@
         <div class="card-title">Input Sesi Hari Ini</div>
       </div>
 
-      <!-- Biaya lain-lain naik ke atas input sesi hari ini -->
       <div class="card" style="background: var(--surface-2); padding: 14px;">
         <div class="card-header">
           <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
@@ -790,9 +794,9 @@
 
       <div class="footer-save-bar">
         <div id="sessionSummaryNote" style="font-size: 0.88rem; color: var(--muted);"></div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div class="sym-actions-grid">
           <button type="button" id="resetSessionBtn" class="danger">Reset Sesi</button>
-          <button type="button" id="finishSessionBtn" class="primary">Selesai & Simpan ke Kas</button>
+          <button type="button" id="finishSessionBtn" class="primary">Simpan & Share ke WA</button>
         </div>
       </div>
     </main>
@@ -801,9 +805,7 @@
     <section id="tab-kas" class="card hidden">
       <div class="card-header">
         <div class="card-title">Buku Kas Badminton (Terpisah per Tanggal)</div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="openShareTodayBtn" class="primary">Share / Download Kas Hari Ini</button>
-        </div>
+        <button type="button" id="openShareTodayBtn" class="primary">Rekap / Share Kas Hari Ini</button>
       </div>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -847,7 +849,7 @@
     </section>
   </div>
 
-  <!-- DRAWER GARIS TIGA (EXPORT/IMPORT JSON, RIWAYAT SESI, RESET) -->
+  <!-- DRAWER GARIS TIGA -->
   <div class="drawer-backdrop" id="menuDrawer">
     <div class="drawer-panel">
       <div class="card-header">
@@ -857,12 +859,12 @@
 
       <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
         <div class="card-title" style="font-size: 0.95rem;">Backup & Data JSON</div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="exportJsonBtn" class="primary" style="flex:1;">Export JSON</button>
-          <button type="button" id="importJsonBtn" style="flex:1;">Import JSON</button>
+        <div class="sym-actions-grid">
+          <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
+          <button type="button" id="importJsonBtn">Import JSON</button>
           <input type="file" id="importJsonFile" accept=".json" class="hidden" />
+          <button type="button" id="factoryResetBtn" class="danger span-full">Reset Semua Data</button>
         </div>
-        <button type="button" id="factoryResetBtn" class="danger">Reset Semua Data</button>
       </div>
 
       <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
@@ -925,10 +927,11 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <div class="sym-actions-grid">
+        <button type="button" id="shareWaBtn" class="primary span-full">Share ke WhatsApp</button>
         <button type="button" id="copyRekapTextBtn">Salin Teks</button>
         <button type="button" id="downloadRekapTxtBtn">Download .TXT</button>
-        <button type="button" id="downloadRekapPngBtn" class="primary">Download Gambar (PNG)</button>
+        <button type="button" id="downloadRekapPngBtn" class="span-full">Download Gambar (PNG)</button>
       </div>
     </div>
   </div>
@@ -936,7 +939,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "badminton_kas_local_v2";
+    const STORAGE_KEY = "badminton_kas_local_v3";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
       "Agoy", "Decky", "Aris", "Hadirin", "Darwin",
@@ -958,7 +961,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1600);
+      setTimeout(() => el.classList.remove("show"), 1700);
     }
 
     function createInitialState() {
@@ -1364,6 +1367,16 @@
       ].join("\n");
     }
 
+    function shareToWhatsApp(info) {
+      const text = formatRekapPlainText(info);
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = waUrl;
+      }
+      showToast("Membuka WhatsApp...");
+    }
+
     function downloadRekapCanvasPng(info) {
       const canvas = document.createElement("canvas");
       const width = 760;
@@ -1482,7 +1495,6 @@
       showToast(`${name} ditambahkan`);
     }
 
-    // Drawer garis tiga
     const menuDrawer = document.getElementById("menuDrawer");
     document.getElementById("openMenuBtn").addEventListener("click", () => {
       renderHistory();
@@ -1493,7 +1505,6 @@
       if (e.target === menuDrawer) menuDrawer.classList.remove("open");
     });
 
-    // Modal share / download kas hari ini
     const shareModal = document.getElementById("shareTodayModal");
     document.getElementById("openShareTodayBtn").addEventListener("click", () => {
       renderShareModal(state.session.date || todayISO());
@@ -1505,6 +1516,11 @@
     });
     document.getElementById("shareDateInput").addEventListener("change", (e) => {
       renderShareModal(e.target.value || todayISO());
+    });
+
+    document.getElementById("shareWaBtn").addEventListener("click", () => {
+      const info = buildDailySummary(document.getElementById("shareDateInput").value);
+      shareToWhatsApp(info);
     });
 
     document.getElementById("copyRekapTextBtn").addEventListener("click", () => {
@@ -1534,7 +1550,6 @@
       downloadRekapCanvasPng(info);
     });
 
-    // Filter & sort nama pemain
     document.getElementById("playerFilterInput").addEventListener("input", (e) => {
       playerFilterQuery = e.target.value || "";
       renderPlayers();
@@ -1746,7 +1761,9 @@
       state.session.extras = [];
 
       commit();
-      showToast("Sesi disimpan & otomatis masuk ke Kas!");
+      const info = buildDailySummary(date);
+      showToast("Sesi disimpan! Membuka WA...");
+      shareToWhatsApp(info);
     });
 
     document.getElementById("addManualLedgerBtn").addEventListener("click", () => {
