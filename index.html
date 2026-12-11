@@ -143,21 +143,18 @@
       letter-spacing: -0.01em;
     }
 
-    .sync-pill {
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      white-space: nowrap;
+    /* Titik indikator kecil tanpa teks di bar atas: hijau = aktif/tersimpan, oranye = proses/offline */
+    .sync-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+      display: inline-block;
     }
 
-    .sync-pill.syncing {
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--warn);
-      border-color: rgba(245, 158, 11, 0.35);
+    .sync-dot.syncing {
+      background: #f59e0b;
     }
 
     .content-pad {
@@ -849,7 +846,7 @@
             <h1>Badminton Kas & Kok</h1>
           </div>
         </div>
-        <span id="cloudSyncBadge" class="sync-pill">Cloud Aktif</span>
+        <span id="cloudSyncDot" class="sync-dot" aria-hidden="true"></span>
       </div>
     </header>
 
@@ -1158,11 +1155,10 @@
       setTimeout(() => el.classList.remove("show"), 1700);
     }
 
-    function setSyncBadge(text, isBusy) {
-      const badge = document.getElementById("cloudSyncBadge");
-      if (!badge) return;
-      badge.textContent = text;
-      badge.classList.toggle("syncing", Boolean(isBusy));
+    function setSyncDot(isPendingOrOffline) {
+      const dot = document.getElementById("cloudSyncDot");
+      if (!dot) return;
+      dot.classList.toggle("syncing", Boolean(isPendingOrOffline));
     }
 
     function createInitialState() {
@@ -1251,18 +1247,18 @@
       });
       if (comparable === lastSyncedJson) return;
       lastSyncedJson = comparable;
-      setSyncBadge("Menyimpan...", true);
+      setSyncDot(true);
       try {
         await setDoc(CLOUD_DOC_REF, payload);
-        setSyncBadge("Cloud Tersimpan", false);
+        setSyncDot(false);
       } catch (err) {
         console.error(err);
-        setSyncBadge("Offline / Gagal Sync", true);
+        setSyncDot(true);
       }
     }
 
     async function startCloudSync() {
-      setSyncBadge("Memuat Cloud...", true);
+      setSyncDot(true);
       try {
         const snap = await getDoc(CLOUD_DOC_REF);
         if (snap.exists()) {
@@ -1285,10 +1281,10 @@
         } else {
           await pushToCloud();
         }
-        setSyncBadge("Cloud Aktif", false);
+        setSyncDot(false);
       } catch (err) {
         console.error(err);
-        setSyncBadge("Mode Offline", true);
+        setSyncDot(true);
       }
 
       if (unsubscribeCloud) unsubscribeCloud();
@@ -1313,7 +1309,7 @@
         state = merged;
         saveLocal();
         renderAll();
-        setSyncBadge("Cloud Aktif", false);
+        setSyncDot(false);
       });
     }
 
@@ -2194,7 +2190,6 @@
       showToast("Semua data direset");
     });
 
-    // Cek Auto-Login saat halaman pertama dibuka
     document.documentElement.setAttribute("data-theme", state.theme || "dark");
     if (localStorage.getItem(AUTH_LOCAL_KEY) === "1") {
       enterApp(true);
