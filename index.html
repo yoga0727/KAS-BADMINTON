@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -154,26 +154,6 @@
       flex-shrink: 0;
     }
 
-    .role-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .role-badge.viewer {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--warn);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .role-badge.admin {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
     .sync-dot {
       width: 10px;
       height: 10px;
@@ -246,6 +226,15 @@
       height: 36px;
       padding: 0;
       font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    button.mini-del-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      font-size: 0.72rem;
+      border-radius: 7px;
       flex-shrink: 0;
     }
 
@@ -370,22 +359,58 @@
       border-radius: 10px;
       height: 44px;
       padding: 0 12px;
+      overflow: hidden;
+    }
+
+    .date-picker-box:hover {
+      border-color: var(--accent);
     }
 
     .date-display-center {
       width: 100%;
       text-align: center;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      color: var(--text);
       pointer-events: none;
+      z-index: 1;
     }
 
     .date-native-overlay {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 2;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .date-native-overlay::-webkit-datetime-edit,
+    .date-native-overlay::-webkit-datetime-edit-fields-wrapper,
+    .date-native-overlay::-webkit-datetime-edit-text,
+    .date-native-overlay::-webkit-datetime-edit-month-field,
+    .date-native-overlay::-webkit-datetime-edit-day-field,
+    .date-native-overlay::-webkit-datetime-edit-year-field {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .date-native-overlay::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
       opacity: 0;
       cursor: pointer;
-      height: 100%;
     }
 
     .date-native-overlay:disabled {
@@ -437,16 +462,29 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 10px 10px;
       display: grid;
       grid-template-columns: 1fr auto auto auto;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      user-select: none;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
     .player-row.active-player {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: rgba(16, 185, 129, 0.07);
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .player-row.paid-player {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.16);
+    }
+
+    [data-theme="light"] .player-row.paid-player {
+      background: #d1fae5;
+      border-color: #059669;
     }
 
     .player-meta {
@@ -467,14 +505,19 @@
       margin-top: 2px;
     }
 
+    .player-row.paid-player .player-sub {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     .stepper {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .stepper-count {
-      min-width: 24px;
+      min-width: 22px;
       text-align: center;
       font-weight: 700;
       font-size: 0.98rem;
@@ -485,13 +528,13 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
     }
 
     .paid-toggle input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -900,7 +943,6 @@
           </div>
         </div>
         <div class="header-right">
-          <span id="roleBadge" class="role-badge viewer">Mode Viewer</span>
           <span id="cloudSyncDot" class="sync-dot" aria-hidden="true"></span>
         </div>
       </div>
@@ -1064,12 +1106,12 @@
         <div class="card" style="background: var(--surface-2); padding: 14px; gap: 10px;">
           <div class="card-title" style="font-size: 0.95rem;">Akun, Tampilan & Backup</div>
           <div class="sym-grid-2">
-            <button type="button" id="themeToggleBtn" class="span-full">Ganti Tema (Gelap / Terang)</button>
+            <button type="button" id="themeToggleBtn" class="span-full">Ganti Tema (Terang / Gelap)</button>
             <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
             <button type="button" id="importJsonBtn">Import JSON</button>
             <input type="file" id="importJsonFile" accept=".json" class="hidden" />
             <button type="button" id="openLoginBtn" class="primary span-full">Login Admin</button>
-            <button type="button" id="logoutBtn" class="hidden span-full">Keluar Admin (Mode Viewer)</button>
+            <button type="button" id="logoutBtn" class="hidden span-full">Keluar Admin</button>
             <button type="button" id="factoryResetBtn" class="danger span-full">Reset Semua Data</button>
           </div>
         </div>
@@ -1181,7 +1223,7 @@
     const ADMIN_ID = "Admin";
     const ADMIN_PASS = "0000";
     const AUTH_LOCAL_KEY = "badminton_kas_autologin_v1";
-    const STORAGE_KEY = "badminton_kas_local_v11";
+    const STORAGE_KEY = "badminton_kas_local_v12";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "kas", "pengaturan"];
     const DEFAULT_PLAYERS = [
@@ -1204,7 +1246,8 @@
 
     let isAdmin = localStorage.getItem(AUTH_LOCAL_KEY) === "1";
     let cloudStarted = false;
-    let lastSyncedJson = "";
+    let lastTapPlayerId = "";
+    let lastTapPlayerTime = 0;
 
     function todayISO() {
       const d = new Date();
@@ -1243,7 +1286,7 @@
 
     function createInitialState() {
       return {
-        theme: "dark",
+        theme: "light",
         activeTab: "sesi",
         kasFilter: "all",
         settings: {
@@ -1315,24 +1358,12 @@
       };
     }
 
-    function serializeDataOnly(source) {
-      return JSON.stringify({
-        settings: source.settings,
-        players: source.players,
-        session: source.session,
-        sessionsHistory: source.sessionsHistory,
-        ledger: source.ledger
-      });
-    }
-
     async function pushToCloud() {
       if (!isAdmin) return;
       const payload = getCloudPayload();
-      const comparable = serializeDataOnly(payload);
       setSyncDot(true);
       try {
         await setDoc(CLOUD_DOC_REF, payload);
-        lastSyncedJson = comparable;
         setSyncDot(false);
       } catch (err) {
         console.error(err);
@@ -1347,7 +1378,6 @@
         activeTab: state.activeTab,
         kasFilter: state.kasFilter
       });
-      lastSyncedJson = serializeDataOnly(merged);
       state = merged;
       saveLocal();
       renderAll();
@@ -1423,7 +1453,7 @@
       localStorage.removeItem(AUTH_LOCAL_KEY);
       menuDrawer.classList.remove("open");
       renderAll();
-      showToast("Kembali ke Mode Viewer");
+      showToast("Keluar dari akun admin");
     }
 
     document.getElementById("openLoginBtn").addEventListener("click", openLoginModal);
@@ -1442,7 +1472,7 @@
       if (uid === ADMIN_ID && pwd === ADMIN_PASS) {
         errBox.classList.add("hidden");
         enterAdminMode(remember);
-        showToast("Mode Admin aktif!");
+        showToast("Login admin berhasil!");
       } else {
         errBox.classList.remove("hidden");
       }
@@ -1451,10 +1481,6 @@
     document.getElementById("logoutBtn").addEventListener("click", logoutAdminMode);
 
     function applyRolePermissions() {
-      const badge = document.getElementById("roleBadge");
-      badge.textContent = isAdmin ? "Mode Admin" : "Mode Viewer";
-      badge.className = "role-badge " + (isAdmin ? "admin" : "viewer");
-
       document.getElementById("openLoginBtn").classList.toggle("hidden", isAdmin);
       document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
 
@@ -1548,6 +1574,15 @@
       return [...playing, ...notPlaying];
     }
 
+    function togglePlayerPaidStatus(pid) {
+      if (!isAdmin) return;
+      const p = state.players.find((item) => item.id === pid);
+      if (!p) return;
+      p.paid = !p.paid;
+      commit();
+      showToast(`${p.name}: ${p.paid ? "Lunas" : "Belum Lunas"}`);
+    }
+
     function renderPlayers() {
       const container = document.getElementById("playerList");
       const list = getSortedPlayers();
@@ -1559,23 +1594,25 @@
       container.innerHTML = list.map((p) => {
         const cocks = Number(p.cocks || 0);
         const subtotal = cocks * Number(state.settings.pricePerCock || 0);
-        const activeClass = cocks > 0 ? "active-player" : "";
+        const rowClasses = ["player-row"];
+        if (cocks > 0) rowClasses.push("active-player");
+        if (p.paid) rowClasses.push("paid-player");
         return `
-          <div class="player-row ${activeClass}" data-player-id="${p.id}">
+          <div class="${rowClasses.join(" ")}" data-player-id="${p.id}" title="Klik 2x untuk ubah status lunas">
             <div class="player-meta">
               <div class="player-name">${escapeHtml(p.name)}</div>
               <div class="player-sub" data-role="sub">${formatIDR(subtotal)}</div>
             </div>
             <div class="stepper">
-              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="-1" title="Kurangi kok">−</button>
+              <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:0.95rem;" data-cock-id="${p.id}" data-cock-delta="-1" title="Kurangi kok">−</button>
               <span class="stepper-count" data-role="count">${cocks}</span>
-              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-cock-id="${p.id}" data-cock-delta="1" title="Tambah kok">+</button>
+              <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:0.95rem;" data-cock-id="${p.id}" data-cock-delta="1" title="Tambah kok">+</button>
             </div>
             <label class="paid-toggle" title="Tandai lunas">
               <input type="checkbox" data-paid-id="${p.id}" ${p.paid ? "checked" : ""} />
               <span>Lunas</span>
             </label>
-            <button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>
+            <button type="button" class="danger mini-del-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>
           </div>
         `;
       }).join("");
@@ -2054,7 +2091,7 @@
     }
 
     function renderAll() {
-      document.documentElement.setAttribute("data-theme", state.theme || "dark");
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
       const currentDate = state.session.date || todayISO();
       document.getElementById("sessionDate").value = currentDate;
       document.getElementById("sessionDateFullLabel").textContent = formatFullIndonesianDate(currentDate);
@@ -2199,6 +2236,32 @@
       if (delExtraBtn) {
         state.session.extras.splice(Number(delExtraBtn.getAttribute("data-del-extra")), 1);
         commit();
+      }
+    });
+
+    document.getElementById("playerList").addEventListener("dblclick", (e) => {
+      if (!isAdmin) return;
+      if (e.target.closest("button, input, label")) return;
+      const row = e.target.closest("[data-player-id]");
+      if (!row) return;
+      togglePlayerPaidStatus(row.getAttribute("data-player-id"));
+    });
+
+    document.getElementById("playerList").addEventListener("touchend", (e) => {
+      if (!isAdmin) return;
+      if (e.target.closest("button, input, label")) return;
+      const row = e.target.closest("[data-player-id]");
+      if (!row) return;
+      const pid = row.getAttribute("data-player-id");
+      const now = Date.now();
+      if (lastTapPlayerId === pid && now - lastTapPlayerTime < 350) {
+        e.preventDefault();
+        lastTapPlayerId = "";
+        lastTapPlayerTime = 0;
+        togglePlayerPaidStatus(pid);
+      } else {
+        lastTapPlayerId = pid;
+        lastTapPlayerTime = now;
       }
     });
 
