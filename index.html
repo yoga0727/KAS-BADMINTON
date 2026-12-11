@@ -759,17 +759,6 @@
       gap: 6px;
     }
 
-    .rekap-flow-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      padding-top: 6px;
-      margin-top: 2px;
-      border-top: 1px dashed var(--border);
-    }
-
     .rekap-cols {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1098,18 +1087,10 @@
             <div class="rekap-flow-box">
               <div class="rekap-col-title" style="color:var(--accent);">Rincian Pemasukan</div>
               <div id="rekapPemasukanDetail" style="display:flex;flex-direction:column;gap:5px;"></div>
-              <div class="rekap-flow-total">
-                <span>Total Pemasukan</span>
-                <span id="rekapTotalMasukDetail" style="color:var(--accent);">Rp0</span>
-              </div>
             </div>
             <div class="rekap-flow-box">
               <div class="rekap-col-title" style="color:var(--danger);">Rincian Pengeluaran</div>
               <div id="rekapPengeluaranDetail" style="display:flex;flex-direction:column;gap:5px;"></div>
-              <div class="rekap-flow-total">
-                <span>Total Pengeluaran</span>
-                <span id="rekapTotalKeluarDetail" style="color:var(--danger);">Rp0</span>
-              </div>
             </div>
           </div>
 
@@ -1761,7 +1742,6 @@
             </div>
           `).join("")
         : `<div style="font-size:0.8rem;color:var(--muted);">- Tidak ada pemasukan</div>`;
-      document.getElementById("rekapTotalMasukDetail").textContent = formatIDR(info.dayIn);
 
       const outDetailEl = document.getElementById("rekapPengeluaranDetail");
       outDetailEl.innerHTML = info.expenseItems.length
@@ -1772,7 +1752,6 @@
             </div>
           `).join("")
         : `<div style="font-size:0.8rem;color:var(--muted);">- Tidak ada pengeluaran</div>`;
-      document.getElementById("rekapTotalKeluarDetail").textContent = formatIDR(info.dayOut);
 
       const mainEl = document.getElementById("rekapMainList");
       mainEl.innerHTML = info.playersSource.length
@@ -1831,11 +1810,9 @@
         sep,
         `*PEMASUKAN:*`,
         ...incomeLines,
-        `Total Pemasukan: ${formatIDR(info.dayIn)}`,
         sep,
         `*PENGELUARAN:*`,
         ...expenseLines,
-        `Total Pengeluaran: ${formatIDR(info.dayOut)}`,
         sep,
         `*SIAPA AJA YANG MAIN:*`,
         ...mainLines,
@@ -1864,7 +1841,7 @@
       const flowRows = Math.max(1, info.incomeItems.length, info.expenseItems.length);
       const playerRows = Math.max(1, info.playersSource.length, info.belumBayar.length);
       const flowStartY = 262;
-      const flowHeight = 58 + flowRows * 24;
+      const flowHeight = 40 + flowRows * 22;
       const playerStartY = flowStartY + flowHeight + 16;
       const playerHeight = 58 + playerRows * 26;
       const height = playerStartY + playerHeight + 24;
@@ -1909,7 +1886,6 @@
         ctx.fillText(b.val, b.x + 14, b.y + 42);
       });
 
-      // Pemasukan & Pengeluaran terpisah sebelum Siapa Aja yang Main
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(38, flowStartY, 330, flowHeight);
       ctx.fillRect(392, flowStartY, 330, flowHeight);
@@ -1930,9 +1906,6 @@
           ctx.fillText(`${idx + 1}. ${it.label}: ${formatIDR(it.amount)}`, 52, flowStartY + 48 + idx * 22);
         });
       }
-      ctx.fillStyle = "#10b981";
-      ctx.font = "bold 13px sans-serif";
-      ctx.fillText(`Total Pemasukan: ${formatIDR(info.dayIn)}`, 52, flowStartY + flowHeight - 12);
 
       ctx.font = "13px sans-serif";
       if (!info.expenseItems.length) {
@@ -1944,11 +1917,7 @@
           ctx.fillText(`${idx + 1}. ${it.label}: ${formatIDR(it.amount)}`, 406, flowStartY + 48 + idx * 22);
         });
       }
-      ctx.fillStyle = "#ef4444";
-      ctx.font = "bold 13px sans-serif";
-      ctx.fillText(`Total Pengeluaran: ${formatIDR(info.dayOut)}`, 406, flowStartY + flowHeight - 12);
 
-      // Siapa Aja yang Main & Belum Bayar
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(38, playerStartY, 330, playerHeight);
       ctx.fillRect(392, playerStartY, 330, playerHeight);
