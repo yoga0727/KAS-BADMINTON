@@ -249,22 +249,31 @@
       flex-shrink: 0;
     }
 
+    /* 4 TAB FLEKSIBEL & SERAGAM */
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
       gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
-      padding: 10px 6px;
-      font-size: 0.84rem;
+      flex: 1 1 0;
+      width: auto;
+      min-width: max-content;
+      padding: 10px 12px;
+      font-size: clamp(0.78rem, 2.2vw, 0.88rem);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--muted);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
     .tab-btn.active {
@@ -546,7 +555,7 @@
       flex-shrink: 0;
     }
 
-    /* GAYA TAB MATCH (SESUAI CONTOH KOLOM) */
+    /* GAYA TAB MATCH (TANPA GARIS PEMBATAS) */
     .match-list {
       display: flex;
       flex-direction: column;
@@ -554,33 +563,35 @@
     }
 
     .match-card {
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
       background: var(--surface-2);
+      padding: 10px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .match-card-header {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 128px;
-      background: var(--surface-3);
-      border-bottom: 1px solid var(--border);
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: 10px;
       font-weight: 700;
       font-size: 0.82rem;
       letter-spacing: 0.03em;
       text-transform: uppercase;
+      color: var(--muted);
     }
 
     .match-header-left {
-      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-right: 1px solid var(--border);
+      color: var(--text);
     }
 
     .match-header-right {
-      padding: 8px 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -589,19 +600,18 @@
 
     .match-card-body {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 128px;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: 10px;
+      align-items: center;
     }
 
     .match-players-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      padding: 10px;
-      border-right: 1px solid var(--border);
     }
 
-    .match-player-input {
+    .match-player-select {
       padding: 9px 10px;
       font-size: 0.88rem;
       font-weight: 600;
@@ -610,7 +620,7 @@
       border-radius: 9px;
     }
 
-    .match-player-input:focus {
+    .match-player-select:focus {
       border-color: var(--accent);
     }
 
@@ -620,7 +630,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 8px;
+      padding: 4px;
     }
 
     .match-kok-stepper {
@@ -1091,23 +1101,20 @@
       }
       .match-card-header,
       .match-card-body {
-        grid-template-columns: minmax(0, 1fr) 108px;
+        grid-template-columns: minmax(0, 1fr) 98px;
+        gap: 8px;
       }
       .match-players-grid {
         gap: 6px;
-        padding: 8px;
       }
-      .match-player-input {
-        padding: 8px;
+      .match-player-select {
+        padding: 8px 6px;
         font-size: 0.82rem;
       }
     }
   </style>
 </head>
 <body>
-  <!-- DATALIST NAMA PEMAIN UNTUK DROPDOWN MATCH -->
-  <datalist id="playersDatalist"></datalist>
-
   <!-- MODAL LOGIN ADMIN -->
   <div id="loginModal" class="login-modal-backdrop">
     <form id="loginForm" class="login-card" autocomplete="off">
@@ -1175,14 +1182,14 @@
           </div>
         </section>
 
-        <nav class="tabs">
+        <nav class="tabs" id="tabsBar">
           <button type="button" class="tab-btn active" data-tab="sesi">Match</button>
           <button type="button" class="tab-btn" data-tab="hasil">Hasil</button>
           <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
           <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
         </nav>
 
-        <!-- TAB 1: MATCH (SEBELUMNYA SESI MAIN) -->
+        <!-- TAB 1: MATCH -->
         <main id="tab-sesi" class="card">
           <div class="card-header">
             <div class="card-title">Sesi Main (Per Match)</div>
@@ -1446,10 +1453,11 @@
     const ADMIN_ID = "Admin";
     const ADMIN_PASS = "00000";
     const AUTH_LOCAL_KEY = "badminton_kas_autologin_v1";
-    const STORAGE_KEY = "badminton_kas_local_v13";
+    const STORAGE_KEY = "badminton_kas_local_v14";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "hasil", "kas", "pengaturan"];
     const PLAYERS_PER_COCK = 4;
+    const MANUAL_OPTION_VALUE = "__MANUAL__";
     const DEFAULT_PLAYERS = [
       "Agoy",
       "Aris",
@@ -1779,6 +1787,32 @@
       });
     }
 
+    function equalizeTabWidths() {
+      const bar = document.getElementById("tabsBar");
+      if (!bar) return;
+      const btns = Array.from(bar.querySelectorAll(".tab-btn"));
+      if (!btns.length) return;
+
+      btns.forEach((b) => {
+        b.style.width = "";
+        b.style.flex = "0 0 auto";
+      });
+
+      let maxW = 0;
+      btns.forEach((b) => {
+        const w = Math.ceil(b.getBoundingClientRect().width);
+        if (w > maxW) maxW = w;
+      });
+
+      const available = bar.clientWidth - (btns.length - 1) * 8;
+      const perTab = Math.max(maxW, Math.floor(available / btns.length));
+
+      btns.forEach((b) => {
+        b.style.width = `${perTab}px`;
+        b.style.flex = "0 0 auto";
+      });
+    }
+
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
       state.activeTab = tabName;
@@ -1794,6 +1828,7 @@
       TAB_ORDER.forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== current);
       });
+      equalizeTabWidths();
     }
 
     function getSaldoKas() {
@@ -1808,7 +1843,6 @@
       }[m]));
     }
 
-    // HITUNG SUMIF DARI SEMUA MATCH
     function computeSumifResults() {
       const map = new Map();
       const paidMap = state.session.paidNames || {};
@@ -1858,12 +1892,31 @@
       return false;
     }
 
-    function renderPlayersDatalist() {
-      const dl = document.getElementById("playersDatalist");
-      if (!dl) return;
-      dl.innerHTML = state.players
-        .map((p) => `<option value="${escapeHtml(p.name)}"></option>`)
-        .join("");
+    function getSortedPlayerNames() {
+      return state.players
+        .map((p) => p.name)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "id-ID"));
+    }
+
+    function buildPlayerSelectOptions(currentValue, placeholder) {
+      const names = getSortedPlayerNames();
+      const trimmed = String(currentValue || "").trim();
+      const options = [`<option value="">${placeholder}</option>`];
+      let matched = false;
+
+      names.forEach((name) => {
+        const isSelected = trimmed && name.toLowerCase() === trimmed.toLowerCase();
+        if (isSelected) matched = true;
+        options.push(`<option value="${escapeHtml(name)}" ${isSelected ? "selected" : ""}>${escapeHtml(name)}</option>`);
+      });
+
+      if (trimmed && !matched) {
+        options.push(`<option value="${escapeHtml(trimmed)}" selected>${escapeHtml(trimmed)}</option>`);
+      }
+
+      options.push(`<option value="${MANUAL_OPTION_VALUE}">+ Ketik Manual...</option>`);
+      return options.join("");
     }
 
     function renderStats() {
@@ -1912,10 +1965,10 @@
             </div>
             <div class="match-card-body">
               <div class="match-players-grid">
-                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 1" value="${escapeHtml(p[0] || "")}" data-match-player="${m.id}" data-slot="0" />
-                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 3" value="${escapeHtml(p[2] || "")}" data-match-player="${m.id}" data-slot="2" />
-                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 2" value="${escapeHtml(p[1] || "")}" data-match-player="${m.id}" data-slot="1" />
-                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 4" value="${escapeHtml(p[3] || "")}" data-match-player="${m.id}" data-slot="3" />
+                <select class="match-player-select" data-match-player="${m.id}" data-slot="0">${buildPlayerSelectOptions(p[0], "Nama 1")}</select>
+                <select class="match-player-select" data-match-player="${m.id}" data-slot="2">${buildPlayerSelectOptions(p[2], "Nama 3")}</select>
+                <select class="match-player-select" data-match-player="${m.id}" data-slot="1">${buildPlayerSelectOptions(p[1], "Nama 2")}</select>
+                <select class="match-player-select" data-match-player="${m.id}" data-slot="3">${buildPlayerSelectOptions(p[3], "Nama 4")}</select>
               </div>
               <div class="match-kok-cell">
                 <div class="match-kok-stepper">
@@ -2458,7 +2511,6 @@
       if (document.activeElement !== officeEl) officeEl.value = formatThousandsId(state.settings.officeFundAmount);
 
       applyTabUI();
-      renderPlayersDatalist();
       renderStats();
       renderMatches();
       renderSumifResults();
@@ -2480,6 +2532,8 @@
         showToast(`${name} sudah ada di daftar`);
       }
     }
+
+    window.addEventListener("resize", equalizeTabWidths);
 
     const menuDrawer = document.getElementById("menuDrawer");
     document.getElementById("openMenuBtn").addEventListener("click", () => {
@@ -2543,7 +2597,6 @@
       renderLedger();
     });
 
-    // TAMBAH MATCH
     document.getElementById("addMatchBtn").addEventListener("click", () => {
       if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       if (!Array.isArray(state.session.matches)) state.session.matches = [];
@@ -2551,7 +2604,6 @@
       commit();
     });
 
-    // EVENT DI TAB MATCH
     document.getElementById("tab-sesi").addEventListener("click", (e) => {
       if (!isAdmin) return;
       const boxBtn = e.target.closest("[data-box-delta]");
@@ -2587,25 +2639,33 @@
       }
     });
 
-    // AUTO MASUK KE LIST NAMA SAAT KETIK MANUAL / PILIH DROPDOWN
     document.getElementById("matchList").addEventListener("change", (e) => {
       if (!isAdmin) return;
-      const input = e.target.closest("[data-match-player]");
-      if (!input) return;
-      const mid = input.getAttribute("data-match-player");
-      const slot = Number(input.getAttribute("data-slot"));
+      const select = e.target.closest("[data-match-player]");
+      if (!select) return;
+      const mid = select.getAttribute("data-match-player");
+      const slot = Number(select.getAttribute("data-slot"));
       const m = state.session.matches.find((item) => item.id === mid);
       if (!m) return;
-      const val = input.value.trim();
       if (!Array.isArray(m.players)) m.players = ["", "", "", ""];
-      m.players[slot] = val;
-      if (val && ensurePlayerInList(val)) {
-        showToast(`${val} ditambahkan ke daftar pemain`);
+
+      if (select.value === MANUAL_OPTION_VALUE) {
+        const typed = prompt("Ketik nama pemain baru:");
+        const clean = String(typed || "").trim();
+        if (!clean) {
+          renderMatches();
+          return;
+        }
+        m.players[slot] = clean;
+        if (ensurePlayerInList(clean)) {
+          showToast(`${clean} masuk ke daftar pemain`);
+        }
+      } else {
+        m.players[slot] = select.value.trim();
       }
       commit();
     });
 
-    // EVENT DI TAB HASIL (SUMIF)
     document.getElementById("sumifList").addEventListener("change", (e) => {
       if (!isAdmin) return;
       const paidInput = e.target.closest("[data-paid-name]");
