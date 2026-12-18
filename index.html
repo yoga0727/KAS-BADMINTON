@@ -251,16 +251,20 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
     }
 
     .tab-btn {
-      padding: 11px;
+      padding: 10px 6px;
+      font-size: 0.84rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tab-btn.active {
@@ -542,7 +546,112 @@
       flex-shrink: 0;
     }
 
-    .player-list {
+    /* GAYA TAB MATCH (SESUAI CONTOH KOLOM) */
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .match-card-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .match-header-left {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+    }
+
+    .match-header-right {
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .match-card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      align-items: stretch;
+    }
+
+    .match-players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-right: 1px solid var(--border);
+    }
+
+    .match-player-input {
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .match-player-input:focus {
+      border-color: var(--accent);
+    }
+
+    .match-kok-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+    }
+
+    .match-kok-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .match-kok-count {
+      min-width: 24px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .match-add-btn {
+      border-style: dashed;
+      border-width: 1.5px;
+      background: transparent;
+      color: var(--accent);
+      border-color: var(--accent);
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .match-add-btn:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    /* HASIL SUMIF */
+    .sumif-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
@@ -552,11 +661,11 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 10px;
+      padding: 10px 12px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto;
       align-items: center;
-      gap: 7px;
+      gap: 10px;
       user-select: none;
       min-width: 0;
       transition: background 0.18s ease, border-color 0.18s ease;
@@ -583,7 +692,7 @@
     }
 
     .player-name {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.94rem;
       white-space: nowrap;
       overflow: hidden;
@@ -591,7 +700,7 @@
     }
 
     .player-sub {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -601,17 +710,11 @@
       font-weight: 600;
     }
 
-    .stepper {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .stepper-count {
-      min-width: 22px;
-      text-align: center;
+    .sumif-amount {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
+      text-align: right;
+      white-space: nowrap;
     }
 
     .paid-toggle {
@@ -624,8 +727,8 @@
     }
 
     .paid-toggle input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -983,16 +1086,28 @@
     }
 
     @media (max-width: 760px) {
-      .rekap-grid, .rekap-flow-cols, .rekap-cols {
+      .rekap-grid, .rekap-flow-cols, .rekap-cols, .sumif-list {
         grid-template-columns: minmax(0, 1fr);
       }
-      .player-list {
-        grid-template-columns: minmax(0, 1fr);
+      .match-card-header,
+      .match-card-body {
+        grid-template-columns: minmax(0, 1fr) 108px;
+      }
+      .match-players-grid {
+        gap: 6px;
+        padding: 8px;
+      }
+      .match-player-input {
+        padding: 8px;
+        font-size: 0.82rem;
       }
     }
   </style>
 </head>
 <body>
+  <!-- DATALIST NAMA PEMAIN UNTUK DROPDOWN MATCH -->
+  <datalist id="playersDatalist"></datalist>
+
   <!-- MODAL LOGIN ADMIN -->
   <div id="loginModal" class="login-modal-backdrop">
     <form id="loginForm" class="login-card" autocomplete="off">
@@ -1061,15 +1176,16 @@
         </section>
 
         <nav class="tabs">
-          <button type="button" class="tab-btn active" data-tab="sesi">Sesi Main</button>
+          <button type="button" class="tab-btn active" data-tab="sesi">Match</button>
+          <button type="button" class="tab-btn" data-tab="hasil">Hasil</button>
           <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
           <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
         </nav>
 
-        <!-- TAB 1: SESI MAIN -->
+        <!-- TAB 1: MATCH (SEBELUMNYA SESI MAIN) -->
         <main id="tab-sesi" class="card">
           <div class="card-header">
-            <div class="card-title">Input Sesi Hari Ini</div>
+            <div class="card-title">Sesi Main (Per Match)</div>
             <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
           </div>
 
@@ -1098,12 +1214,9 @@
             </div>
           </div>
 
-          <div class="quick-add-grid">
-            <input type="text" id="quickPlayerNameInput" placeholder="Ketik nama pemain baru..." />
-            <button type="button" id="quickPlayerAddBtn" class="primary">+ Tambah</button>
-          </div>
+          <div class="match-list" id="matchList"></div>
 
-          <div class="player-list" id="playerList"></div>
+          <button type="button" id="addMatchBtn" class="match-add-btn">+ Tambah Match</button>
 
           <div class="card" style="background: var(--surface-2); padding: 14px;">
             <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
@@ -1116,7 +1229,17 @@
           </div>
         </main>
 
-        <!-- TAB 2: KAS BADMINTON -->
+        <!-- TAB 2: HASIL (SUMIF) -->
+        <section id="tab-hasil" class="card hidden">
+          <div class="card-header">
+            <div class="card-title">Hasil Rekap (SUMIF)</div>
+            <div id="hasilSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
+          </div>
+
+          <div class="sumif-list" id="sumifList"></div>
+        </section>
+
+        <!-- TAB 3: KAS BADMINTON -->
         <section id="tab-kas" class="card hidden">
           <div class="card-header">
             <div class="card-title">Buku Kas Badminton</div>
@@ -1150,7 +1273,7 @@
           <div class="ledger-groups" id="ledgerList"></div>
         </section>
 
-        <!-- TAB 3: PENGATURAN HARGA & PEMAIN -->
+        <!-- TAB 4: PENGATURAN HARGA & PEMAIN -->
         <section id="tab-pengaturan" class="card hidden">
           <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
           <div class="sym-grid-2">
@@ -1323,9 +1446,9 @@
     const ADMIN_ID = "Admin";
     const ADMIN_PASS = "00000";
     const AUTH_LOCAL_KEY = "badminton_kas_autologin_v1";
-    const STORAGE_KEY = "badminton_kas_local_v12";
+    const STORAGE_KEY = "badminton_kas_local_v13";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
-    const TAB_ORDER = ["sesi", "kas", "pengaturan"];
+    const TAB_ORDER = ["sesi", "hasil", "kas", "pengaturan"];
     const PLAYERS_PER_COCK = 4;
     const DEFAULT_PLAYERS = [
       "Agoy",
@@ -1348,8 +1471,16 @@
 
     let isAdmin = localStorage.getItem(AUTH_LOCAL_KEY) === "1";
     let cloudStarted = false;
-    let lastTapPlayerId = "";
+    let lastTapPlayerName = "";
     let lastTapPlayerTime = 0;
+
+    function createEmptyMatch() {
+      return {
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        players: ["", "", "", ""],
+        cocks: 0
+      };
+    }
 
     function calcActualCocks(playerCocksSum) {
       return Number(playerCocksSum || 0) / PLAYERS_PER_COCK;
@@ -1424,7 +1555,9 @@
           date: todayISO(),
           boxesBought: 1,
           includeOfficeFund: false,
-          extras: []
+          extras: [],
+          matches: [createEmptyMatch()],
+          paidNames: {}
         },
         sessionsHistory: [],
         ledger: []
@@ -1434,6 +1567,13 @@
     function mergeWithDefaults(parsed) {
       const base = createInitialState();
       if (!parsed || typeof parsed !== "object") return base;
+      const matches = Array.isArray(parsed.session?.matches) && parsed.session.matches.length
+        ? parsed.session.matches.map((m) => ({
+            id: m.id || ("m_" + Math.random().toString(36).slice(2, 8)),
+            players: Array.isArray(m.players) ? [m.players[0] || "", m.players[1] || "", m.players[2] || "", m.players[3] || ""] : ["", "", "", ""],
+            cocks: Math.max(0, Number(m.cocks || 0))
+          }))
+        : base.session.matches;
       return {
         ...base,
         ...parsed,
@@ -1441,7 +1581,9 @@
         session: {
           ...base.session,
           ...(parsed.session || {}),
-          extras: Array.isArray(parsed.session?.extras) ? parsed.session.extras : []
+          extras: Array.isArray(parsed.session?.extras) ? parsed.session.extras : [],
+          matches,
+          paidNames: parsed.session?.paidNames && typeof parsed.session.paidNames === "object" ? parsed.session.paidNames : {}
         },
         players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players : base.players,
         sessionsHistory: Array.isArray(parsed.sessionsHistory) ? parsed.sessionsHistory : [],
@@ -1607,8 +1749,7 @@
       const editControlIds = [
         "sessionDate",
         "officeFundCheckbox",
-        "quickPlayerNameInput",
-        "quickPlayerAddBtn",
+        "addMatchBtn",
         "extraDescInput",
         "extraAmountInput",
         "addExtraBtn",
@@ -1633,7 +1774,7 @@
         if (el) el.disabled = !isAdmin;
       });
 
-      document.querySelectorAll("[data-box-delta], [data-cock-id], [data-paid-id], [data-del-player], [data-del-extra], [data-del-ledger]").forEach((el) => {
+      document.querySelectorAll("[data-box-delta], [data-match-player], [data-match-cock-delta], [data-del-match], [data-paid-name], [data-del-player], [data-del-extra], [data-del-ledger]").forEach((el) => {
         el.disabled = !isAdmin;
       });
     }
@@ -1667,16 +1808,75 @@
       }[m]));
     }
 
+    // HITUNG SUMIF DARI SEMUA MATCH
+    function computeSumifResults() {
+      const map = new Map();
+      const paidMap = state.session.paidNames || {};
+      const matches = Array.isArray(state.session.matches) ? state.session.matches : [];
+      const pricePerCock = Number(state.settings.pricePerCock || 0);
+
+      matches.forEach((m) => {
+        const cocks = Number(m.cocks || 0);
+        if (cocks <= 0) return;
+        const players = Array.isArray(m.players) ? m.players : [];
+        players.forEach((rawName) => {
+          const name = String(rawName || "").trim();
+          if (!name) return;
+          const key = name.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, { name, cocks: 0, paid: Boolean(paidMap[key]) });
+          }
+          map.get(key).cocks += cocks;
+        });
+      });
+
+      const list = Array.from(map.values()).map((item) => ({
+        name: item.name,
+        key: item.name.toLowerCase(),
+        cocks: item.cocks,
+        amount: item.cocks * pricePerCock,
+        paid: Boolean(paidMap[item.name.toLowerCase()])
+      }));
+
+      list.sort((a, b) => a.name.localeCompare(b.name, "id-ID"));
+      return list;
+    }
+
+    function ensurePlayerInList(rawName) {
+      const clean = String(rawName || "").trim();
+      if (!clean) return false;
+      const exists = state.players.some((p) => p.name.trim().toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        state.players.push({
+          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: clean,
+          cocks: 0,
+          paid: false
+        });
+        return true;
+      }
+      return false;
+    }
+
+    function renderPlayersDatalist() {
+      const dl = document.getElementById("playersDatalist");
+      if (!dl) return;
+      dl.innerHTML = state.players
+        .map((p) => `<option value="${escapeHtml(p.name)}"></option>`)
+        .join("");
+    }
+
     function renderStats() {
-      const rawPoints = state.players.reduce((s, p) => s + Number(p.cocks || 0), 0);
-      const actualCocks = calcActualCocks(rawPoints);
-      const totalPatungan = rawPoints * Number(state.settings.pricePerCock || 0);
+      const sumif = computeSumifResults();
+      const rawPoints = sumif.reduce((s, p) => s + Number(p.cocks || 0), 0);
+      const totalMatchCocks = (state.session.matches || []).reduce((s, m) => s + Number(m.cocks || 0), 0);
+      const totalPatungan = sumif.reduce((s, p) => s + Number(p.amount || 0), 0);
       const boxCost = Number(state.session.boxesBought || 0) * Number(state.settings.boxPrice || 0);
       const extrasCost = state.session.extras.reduce((s, e) => s + Number(e.amount || 0), 0);
       const totalKeluarSesi = boxCost + extrasCost;
 
       document.getElementById("statSaldo").textContent = formatIDR(getSaldoKas());
-      document.getElementById("statKokSesi").textContent = formatCockCount(actualCocks) + " Kok";
+      document.getElementById("statKokSesi").textContent = formatCockCount(totalMatchCocks) + " Kok";
       document.getElementById("statPatunganSesi").textContent = formatIDR(totalPatungan);
       document.getElementById("statKeluarSesi").textContent = formatIDR(totalKeluarSesi);
 
@@ -1687,53 +1887,79 @@
       const officeIn = state.session.includeOfficeFund ? Number(state.settings.officeFundAmount || 0) : 0;
       document.getElementById("sessionSummaryNote").textContent =
         `Masuk: ${formatIDR(totalPatungan + officeIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
+      document.getElementById("hasilSummaryNote").textContent =
+        `${sumif.length} pemain • ${formatCockCount(rawPoints)} poin kok`;
     }
 
-    function getSortedPlayers() {
-      const playing = state.players.filter((p) => Number(p.cocks || 0) > 0);
-      const notPlaying = state.players.filter((p) => Number(p.cocks || 0) <= 0);
-      return [...playing, ...notPlaying];
+    function renderMatches() {
+      const container = document.getElementById("matchList");
+      const matches = Array.isArray(state.session.matches) ? state.session.matches : [];
+      if (!matches.length) {
+        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada match. Klik "+ Tambah Match".</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map((m, idx) => {
+        const p = Array.isArray(m.players) ? m.players : ["", "", "", ""];
+        return `
+          <div class="match-card">
+            <div class="match-card-header">
+              <div class="match-header-left">
+                <span>MATCH ${idx + 1}</span>
+                ${matches.length > 1 ? `<button type="button" class="danger mini-del-btn" data-del-match="${m.id}" title="Hapus Match">✕</button>` : ""}
+              </div>
+              <div class="match-header-right">Jumlah Kok</div>
+            </div>
+            <div class="match-card-body">
+              <div class="match-players-grid">
+                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 1" value="${escapeHtml(p[0] || "")}" data-match-player="${m.id}" data-slot="0" />
+                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 3" value="${escapeHtml(p[2] || "")}" data-match-player="${m.id}" data-slot="2" />
+                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 2" value="${escapeHtml(p[1] || "")}" data-match-player="${m.id}" data-slot="1" />
+                <input type="text" list="playersDatalist" class="match-player-input" placeholder="Nama 4" value="${escapeHtml(p[3] || "")}" data-match-player="${m.id}" data-slot="3" />
+              </div>
+              <div class="match-kok-cell">
+                <div class="match-kok-stepper">
+                  <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:0.95rem;" data-match-id="${m.id}" data-match-cock-delta="-1" title="Kurangi kok">−</button>
+                  <span class="match-kok-count">${Number(m.cocks || 0)}</span>
+                  <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:0.95rem;" data-match-id="${m.id}" data-match-cock-delta="1" title="Tambah kok">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function togglePlayerPaidStatus(pid) {
+    function togglePlayerPaidByName(key, displayName) {
       if (!isAdmin) return;
-      const p = state.players.find((item) => item.id === pid);
-      if (!p) return;
-      p.paid = !p.paid;
+      if (!state.session.paidNames) state.session.paidNames = {};
+      state.session.paidNames[key] = !state.session.paidNames[key];
       commit();
-      showToast(`${p.name}: ${p.paid ? "Lunas" : "Belum Lunas"}`);
+      showToast(`${displayName}: ${state.session.paidNames[key] ? "Lunas" : "Belum Lunas"}`);
     }
 
-    function renderPlayers() {
-      const container = document.getElementById("playerList");
-      const list = getSortedPlayers();
+    function renderSumifResults() {
+      const container = document.getElementById("sumifList");
+      const list = computeSumifResults();
       if (!list.length) {
-        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted);">Belum ada pemain.</div>`;
+        container.innerHTML = `<div style="font-size: 0.84rem; color: var(--muted); grid-column: 1 / -1;">Belum ada data match yang memiliki jumlah kok & nama pemain.</div>`;
         return;
       }
 
       container.innerHTML = list.map((p) => {
-        const cocks = Number(p.cocks || 0);
-        const subtotal = cocks * Number(state.settings.pricePerCock || 0);
-        const rowClasses = ["player-row"];
-        if (cocks > 0) rowClasses.push("active-player");
+        const rowClasses = ["player-row", "active-player"];
         if (p.paid) rowClasses.push("paid-player");
         return `
-          <div class="${rowClasses.join(" ")}" data-player-id="${p.id}" title="Klik 2x untuk ubah status lunas">
+          <div class="${rowClasses.join(" ")}" data-sumif-key="${escapeHtml(p.key)}" data-sumif-name="${escapeHtml(p.name)}" title="Klik 2x untuk ubah status lunas">
             <div class="player-meta">
               <div class="player-name">${escapeHtml(p.name)}</div>
-              <div class="player-sub" data-role="sub">${formatIDR(subtotal)}</div>
+              <div class="player-sub">${p.cocks} kok</div>
             </div>
-            <div class="stepper">
-              <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:0.95rem;" data-cock-id="${p.id}" data-cock-delta="-1" title="Kurangi kok">−</button>
-              <span class="stepper-count" data-role="count">${cocks}</span>
-              <button type="button" class="icon-btn" style="width:28px;height:28px;font-size:0.95rem;" data-cock-id="${p.id}" data-cock-delta="1" title="Tambah kok">+</button>
-            </div>
+            <div class="sumif-amount">${formatIDR(p.amount)}</div>
             <label class="paid-toggle" title="Tandai lunas">
-              <input type="checkbox" data-paid-id="${p.id}" ${p.paid ? "checked" : ""} />
+              <input type="checkbox" data-paid-name="${escapeHtml(p.key)}" ${p.paid ? "checked" : ""} />
               <span>Lunas</span>
             </label>
-            <button type="button" class="danger mini-del-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>
           </div>
         `;
       }).join("");
@@ -1762,7 +1988,7 @@
       list.innerHTML = state.sessionsHistory.map((h) => {
         const attendees = Array.isArray(h.attendees) ? h.attendees : [];
         const rawPoints = attendees.reduce((s, a) => s + Number(a.cocks || 0), 0);
-        const actualCocks = attendees.length ? calcActualCocks(rawPoints) : Number(h.totalCocks || 0);
+        const actualCocks = h.totalCocks !== undefined ? Number(h.totalCocks) : calcActualCocks(rawPoints);
         const attendeeChipsHtml = attendees.length
           ? attendees.map((a) => `
               <div class="attendee-chip">
@@ -1951,14 +2177,12 @@
         }
       });
 
-      const activeNow = state.players
-        .filter((p) => Number(p.cocks || 0) > 0)
-        .map((p) => ({
-          name: p.name,
-          cocks: Number(p.cocks),
-          amount: Number(p.cocks) * Number(state.settings.pricePerCock || 0),
-          paid: Boolean(p.paid)
-        }));
+      const activeNow = computeSumifResults().map((p) => ({
+        name: p.name,
+        cocks: p.cocks,
+        amount: p.amount,
+        paid: Boolean(p.paid)
+      }));
 
       const playersSource = dayAttendees.length ? dayAttendees : activeNow;
       const rawPoints = playersSource.reduce((s, a) => s + Number(a.cocks || 0), 0);
@@ -2234,8 +2458,10 @@
       if (document.activeElement !== officeEl) officeEl.value = formatThousandsId(state.settings.officeFundAmount);
 
       applyTabUI();
+      renderPlayersDatalist();
       renderStats();
-      renderPlayers();
+      renderMatches();
+      renderSumifResults();
       renderExtras();
       renderHistory();
       renderLedger();
@@ -2247,14 +2473,12 @@
       if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       const name = String(rawName || "").trim();
       if (!name) return showToast("Isi nama pemain dulu");
-      state.players.push({
-        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        name,
-        cocks: 0,
-        paid: false
-      });
-      commit();
-      showToast(`${name} ditambahkan`);
+      if (ensurePlayerInList(name)) {
+        commit();
+        showToast(`${name} ditambahkan`);
+      } else {
+        showToast(`${name} sudah ada di daftar`);
+      }
     }
 
     const menuDrawer = document.getElementById("menuDrawer");
@@ -2319,20 +2543,15 @@
       renderLedger();
     });
 
-    document.getElementById("quickPlayerAddBtn").addEventListener("click", () => {
-      const input = document.getElementById("quickPlayerNameInput");
-      addPlayerByName(input.value);
-      input.value = "";
+    // TAMBAH MATCH
+    document.getElementById("addMatchBtn").addEventListener("click", () => {
+      if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
+      if (!Array.isArray(state.session.matches)) state.session.matches = [];
+      state.session.matches.push(createEmptyMatch());
+      commit();
     });
 
-    document.getElementById("quickPlayerNameInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addPlayerByName(e.target.value);
-        e.target.value = "";
-      }
-    });
-
+    // EVENT DI TAB MATCH
     document.getElementById("tab-sesi").addEventListener("click", (e) => {
       if (!isAdmin) return;
       const boxBtn = e.target.closest("[data-box-delta]");
@@ -2342,22 +2561,23 @@
         commit();
         return;
       }
-      const cockBtn = e.target.closest("[data-cock-id]");
-      if (cockBtn) {
-        const pid = cockBtn.getAttribute("data-cock-id");
-        const delta = Number(cockBtn.getAttribute("data-cock-delta"));
-        const p = state.players.find((item) => item.id === pid);
-        if (!p) return;
-        p.cocks = Math.max(0, Number(p.cocks || 0) + delta);
+      const matchCockBtn = e.target.closest("[data-match-cock-delta]");
+      if (matchCockBtn) {
+        const mid = matchCockBtn.getAttribute("data-match-id");
+        const delta = Number(matchCockBtn.getAttribute("data-match-cock-delta"));
+        const m = state.session.matches.find((item) => item.id === mid);
+        if (!m) return;
+        m.cocks = Math.max(0, Number(m.cocks || 0) + delta);
         commit();
         return;
       }
-      const delPlayerBtn = e.target.closest("[data-del-player]");
-      if (delPlayerBtn) {
-        const pid = delPlayerBtn.getAttribute("data-del-player");
-        state.players = state.players.filter((p) => p.id !== pid);
+      const delMatchBtn = e.target.closest("[data-del-match]");
+      if (delMatchBtn) {
+        const mid = delMatchBtn.getAttribute("data-del-match");
+        state.session.matches = state.session.matches.filter((m) => m.id !== mid);
+        if (!state.session.matches.length) state.session.matches.push(createEmptyMatch());
         commit();
-        showToast("Nama dihapus");
+        showToast("Match dihapus");
         return;
       }
       const delExtraBtn = e.target.closest("[data-del-extra]");
@@ -2367,40 +2587,59 @@
       }
     });
 
-    document.getElementById("playerList").addEventListener("dblclick", (e) => {
+    // AUTO MASUK KE LIST NAMA SAAT KETIK MANUAL / PILIH DROPDOWN
+    document.getElementById("matchList").addEventListener("change", (e) => {
       if (!isAdmin) return;
-      if (e.target.closest("button, input, label")) return;
-      const row = e.target.closest("[data-player-id]");
-      if (!row) return;
-      togglePlayerPaidStatus(row.getAttribute("data-player-id"));
+      const input = e.target.closest("[data-match-player]");
+      if (!input) return;
+      const mid = input.getAttribute("data-match-player");
+      const slot = Number(input.getAttribute("data-slot"));
+      const m = state.session.matches.find((item) => item.id === mid);
+      if (!m) return;
+      const val = input.value.trim();
+      if (!Array.isArray(m.players)) m.players = ["", "", "", ""];
+      m.players[slot] = val;
+      if (val && ensurePlayerInList(val)) {
+        showToast(`${val} ditambahkan ke daftar pemain`);
+      }
+      commit();
     });
 
-    document.getElementById("playerList").addEventListener("touchend", (e) => {
+    // EVENT DI TAB HASIL (SUMIF)
+    document.getElementById("sumifList").addEventListener("change", (e) => {
+      if (!isAdmin) return;
+      const paidInput = e.target.closest("[data-paid-name]");
+      if (!paidInput) return;
+      const key = paidInput.getAttribute("data-paid-name");
+      if (!state.session.paidNames) state.session.paidNames = {};
+      state.session.paidNames[key] = paidInput.checked;
+      commit();
+    });
+
+    document.getElementById("sumifList").addEventListener("dblclick", (e) => {
       if (!isAdmin) return;
       if (e.target.closest("button, input, label")) return;
-      const row = e.target.closest("[data-player-id]");
+      const row = e.target.closest("[data-sumif-key]");
       if (!row) return;
-      const pid = row.getAttribute("data-player-id");
+      togglePlayerPaidByName(row.getAttribute("data-sumif-key"), row.getAttribute("data-sumif-name"));
+    });
+
+    document.getElementById("sumifList").addEventListener("touchend", (e) => {
+      if (!isAdmin) return;
+      if (e.target.closest("button, input, label")) return;
+      const row = e.target.closest("[data-sumif-key]");
+      if (!row) return;
+      const key = row.getAttribute("data-sumif-key");
       const now = Date.now();
-      if (lastTapPlayerId === pid && now - lastTapPlayerTime < 350) {
+      if (lastTapPlayerName === key && now - lastTapPlayerTime < 350) {
         e.preventDefault();
-        lastTapPlayerId = "";
+        lastTapPlayerName = "";
         lastTapPlayerTime = 0;
-        togglePlayerPaidStatus(pid);
+        togglePlayerPaidByName(key, row.getAttribute("data-sumif-name"));
       } else {
-        lastTapPlayerId = pid;
+        lastTapPlayerName = key;
         lastTapPlayerTime = now;
       }
-    });
-
-    document.getElementById("playerList").addEventListener("change", (e) => {
-      if (!isAdmin) return;
-      const paidInput = e.target.closest("[data-paid-id]");
-      if (!paidInput) return;
-      const p = state.players.find((item) => item.id === paidInput.getAttribute("data-paid-id"));
-      if (!p) return;
-      p.paid = paidInput.checked;
-      commit();
     });
 
     document.getElementById("ledgerList").addEventListener("click", (e) => {
@@ -2518,10 +2757,11 @@
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
       if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
-      state.players.forEach((p) => { p.cocks = 0; p.paid = false; });
       state.session.boxesBought = 1;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
+      state.session.matches = [createEmptyMatch()];
+      state.session.paidNames = {};
       commit();
       showToast("Sesi direset");
     });
@@ -2529,14 +2769,12 @@
     document.getElementById("finishSessionBtn").addEventListener("click", () => {
       if (!isAdmin) return showToast("Login Admin dulu untuk mengedit");
       const date = state.session.date || todayISO();
-      const attendees = state.players
-        .filter((p) => Number(p.cocks || 0) > 0)
-        .map((p) => ({
-          name: p.name,
-          cocks: Number(p.cocks),
-          amount: Number(p.cocks) * Number(state.settings.pricePerCock || 0),
-          paid: Boolean(p.paid)
-        }));
+      const attendees = computeSumifResults().map((p) => ({
+        name: p.name,
+        cocks: p.cocks,
+        amount: p.amount,
+        paid: Boolean(p.paid)
+      }));
 
       const rawPoints = attendees.reduce((s, a) => s + a.cocks, 0);
       const totalCocks = calcActualCocks(rawPoints);
@@ -2568,10 +2806,11 @@
         totalOut
       });
 
-      state.players.forEach((p) => { p.cocks = 0; p.paid = false; });
       state.session.boxesBought = 0;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
+      state.session.matches = [createEmptyMatch()];
+      state.session.paidNames = {};
 
       commit();
       const info = buildDailySummary(date);
