@@ -87,13 +87,6 @@
       text-align: center;
     }
 
-    .login-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-      text-align: center;
-      margin-top: -6px;
-    }
-
     .login-error {
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(239, 68, 68, 0.4);
@@ -542,12 +535,13 @@
       min-width: 0;
     }
 
-    /* CHECKBOX SIMETRIS RATA TENGAH (SEJAJAR DENGAN BELI BOX KOK) */
+    /* CHECKBOX SIMETRIS RATA TENGAH */
     .checkbox-row {
-      display: grid;
-      grid-template-columns: 28px minmax(0, 1fr) 28px;
+      display: flex;
       align-items: center;
-      padding: 0 10px;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 12px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -562,19 +556,16 @@
     }
 
     .checkbox-row input[type="checkbox"] {
-      grid-column: 1;
-      justify-self: center;
       width: 18px;
       height: 18px;
       margin: 0;
       padding: 0;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .checkbox-row span {
-      grid-column: 2;
-      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1145,15 +1136,14 @@
   <div id="loginModal" class="login-modal-backdrop">
     <form id="loginForm" class="login-card" autocomplete="off">
       <div class="card-header" style="padding:0;gap:6px;">
-        <div class="login-title" style="flex:1;">Login Admin</div>
+        <div class="login-title" style="flex:1;">Login</div>
         <button type="button" id="closeLoginModalBtn" class="icon-btn" title="Tutup">✕</button>
       </div>
-      <div class="login-sub">Akun penuh: Admin / 00000 • Akun match & harga: Admin / 0000</div>
 
       <div id="loginErrorBox" class="login-error hidden">ID atau Password salah</div>
 
       <div class="field span-full">
-        <label for="loginUserId">ID Pengguna</label>
+        <label for="loginUserId">ID</label>
         <input type="text" id="loginUserId" placeholder="Masukkan ID" required />
       </div>
 
@@ -1367,7 +1357,7 @@
             <button type="button" id="exportJsonBtn" class="primary">Export JSON</button>
             <button type="button" id="importJsonBtn">Import JSON</button>
             <input type="file" id="importJsonFile" accept=".json" class="hidden" />
-            <button type="button" id="openLoginBtn" class="primary span-full">Login Admin</button>
+            <button type="button" id="openLoginBtn" class="primary span-full">Login</button>
             <button type="button" id="logoutBtn" class="hidden span-full">Keluar Akun</button>
             <button type="button" id="factoryResetBtn" class="danger span-full">Reset Semua Data</button>
           </div>
@@ -1772,11 +1762,11 @@
       if (uid === FULL_ADMIN_ID && pwd === FULL_ADMIN_PASS) {
         errBox.classList.add("hidden");
         enterRoleMode("full_admin", remember);
-        showToast("Login Admin Penuh berhasil!");
+        showToast("Login berhasil");
       } else if (uid === MATCH_EDITOR_ID && pwd === MATCH_EDITOR_PASS) {
         errBox.classList.add("hidden");
         enterRoleMode("match_editor", remember);
-        showToast("Login Admin Match & Harga berhasil!");
+        showToast("Login berhasil");
       } else {
         errBox.classList.remove("hidden");
       }
