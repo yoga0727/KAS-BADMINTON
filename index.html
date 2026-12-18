@@ -249,31 +249,26 @@
       flex-shrink: 0;
     }
 
-    /* 4 TAB FLEKSIBEL & SERAGAM */
+    /* 4 TAB SEMUA TAMPIL DI 1 LAYAR & SERAGAM */
     .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-
-    .tabs::-webkit-scrollbar {
-      display: none;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
     }
 
     .tab-btn {
-      flex: 1 1 0;
-      width: auto;
-      min-width: max-content;
-      padding: 10px 12px;
-      font-size: clamp(0.78rem, 2.2vw, 0.88rem);
+      padding: 10px 4px;
+      font-size: clamp(0.68rem, 2.7vw, 0.86rem);
+      line-height: 1.2;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--muted);
       white-space: nowrap;
-      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .tab-btn.active {
@@ -1185,8 +1180,8 @@
         <nav class="tabs" id="tabsBar">
           <button type="button" class="tab-btn active" data-tab="sesi">Match</button>
           <button type="button" class="tab-btn" data-tab="hasil">Hasil</button>
-          <button type="button" class="tab-btn" data-tab="kas">Kas Badminton</button>
-          <button type="button" class="tab-btn" data-tab="pengaturan">Harga & Pemain</button>
+          <button type="button" class="tab-btn" data-tab="kas">Kas</button>
+          <button type="button" class="tab-btn" data-tab="pengaturan">Harga</button>
         </nav>
 
         <!-- TAB 1: MATCH -->
@@ -1453,7 +1448,7 @@
     const ADMIN_ID = "Admin";
     const ADMIN_PASS = "00000";
     const AUTH_LOCAL_KEY = "badminton_kas_autologin_v1";
-    const STORAGE_KEY = "badminton_kas_local_v14";
+    const STORAGE_KEY = "badminton_kas_local_v15";
     const APP_URL = "https://yoga0727.github.io/KAS-BADMINTON/";
     const TAB_ORDER = ["sesi", "hasil", "kas", "pengaturan"];
     const PLAYERS_PER_COCK = 4;
@@ -1787,32 +1782,6 @@
       });
     }
 
-    function equalizeTabWidths() {
-      const bar = document.getElementById("tabsBar");
-      if (!bar) return;
-      const btns = Array.from(bar.querySelectorAll(".tab-btn"));
-      if (!btns.length) return;
-
-      btns.forEach((b) => {
-        b.style.width = "";
-        b.style.flex = "0 0 auto";
-      });
-
-      let maxW = 0;
-      btns.forEach((b) => {
-        const w = Math.ceil(b.getBoundingClientRect().width);
-        if (w > maxW) maxW = w;
-      });
-
-      const available = bar.clientWidth - (btns.length - 1) * 8;
-      const perTab = Math.max(maxW, Math.floor(available / btns.length));
-
-      btns.forEach((b) => {
-        b.style.width = `${perTab}px`;
-        b.style.flex = "0 0 auto";
-      });
-    }
-
     function setActiveTab(tabName) {
       if (!TAB_ORDER.includes(tabName)) return;
       state.activeTab = tabName;
@@ -1823,12 +1792,15 @@
     function applyTabUI() {
       const current = state.activeTab || "sesi";
       document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === current);
+        const isActive = b.dataset.tab === current;
+        b.classList.toggle("active", isActive);
+        if (isActive && typeof b.scrollIntoView === "function") {
+          b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
       });
       TAB_ORDER.forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== current);
       });
-      equalizeTabWidths();
     }
 
     function getSaldoKas() {
@@ -2176,7 +2148,10 @@
 
     function renderManagePlayers() {
       const list = document.getElementById("managePlayersList");
-      list.innerHTML = state.players.map((p, idx) => `
+      const sorted = [...state.players].sort((a, b) =>
+        String(a.name || "").localeCompare(String(b.name || ""), "id-ID")
+      );
+      list.innerHTML = sorted.map((p, idx) => `
         <div class="extra-row">
           <span>${idx + 1}. <strong>${escapeHtml(p.name)}</strong></span>
           <button type="button" class="danger icon-btn" data-del-player="${p.id}" title="Hapus nama">✕</button>
@@ -2533,8 +2508,6 @@
       }
     }
 
-    window.addEventListener("resize", equalizeTabWidths);
-
     const menuDrawer = document.getElementById("menuDrawer");
     document.getElementById("openMenuBtn").addEventListener("click", () => {
       renderHistory();
@@ -2720,20 +2693,36 @@
       showToast("Nama dihapus");
     });
 
+    /* SWIPE KIRI/KANAN DI SELURUH LAYAR */
     let touchStartX = 0;
     let touchStartY = 0;
-    const swipeEl = document.getElementById("swipeContainer");
-    swipeEl.addEventListener("touchstart", (e) => {
-      if (!e.touches || !e.touches.length) return;
+    let swipeValid = false;
+
+    document.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) {
+        swipeValid = false;
+        return;
+      }
+      if (
+        menuDrawer.classList.contains("open") ||
+        shareModal.classList.contains("open") ||
+        loginModal.classList.contains("open") ||
+        e.target.closest("input, select, textarea")
+      ) {
+        swipeValid = false;
+        return;
+      }
+      swipeValid = true;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
 
-    swipeEl.addEventListener("touchend", (e) => {
-      if (!e.changedTouches || !e.changedTouches.length) return;
+    document.addEventListener("touchend", (e) => {
+      if (!swipeValid || !e.changedTouches || !e.changedTouches.length) return;
+      swipeValid = false;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         const idx = TAB_ORDER.indexOf(state.activeTab || "sesi");
         if (dx < 0 && idx < TAB_ORDER.length - 1) {
           setActiveTab(TAB_ORDER[idx + 1]);
