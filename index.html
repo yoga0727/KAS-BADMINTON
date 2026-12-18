@@ -389,7 +389,7 @@
       min-width: 0;
     }
 
-    .field label {
+    .field > label {
       font-size: 0.8rem;
       color: var(--muted);
       line-height: 1.25;
@@ -398,7 +398,7 @@
       align-items: flex-end;
     }
 
-    .field.span-full label {
+    .field.span-full > label {
       min-height: auto;
     }
 
@@ -535,11 +535,11 @@
       min-width: 0;
     }
 
-    /* CHECKBOX SIMETRIS RATA TENGAH */
+    /* CHECKBOX SIMETRIS TENGAH (ATAS-BAWAH & KIRI-KANAN) */
     .checkbox-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       gap: 10px;
       padding: 0 12px;
       background: var(--surface-2);
@@ -548,10 +548,12 @@
       cursor: pointer;
       user-select: none;
       height: 42px;
+      min-height: 42px !important;
       width: 100%;
       min-width: 0;
-      font-size: 0.88rem;
+      font-size: 0.88rem !important;
       font-weight: 600;
+      color: var(--text) !important;
       overflow: hidden;
     }
 
