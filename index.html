@@ -1188,7 +1188,7 @@
         <!-- TAB 1: MATCH -->
         <main id="tab-sesi" class="card">
           <div class="card-header">
-            <div class="card-title">Sesi Main (Per Match)</div>
+            <div class="card-title">Sesi Main</div>
             <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
           </div>
 
@@ -1219,14 +1219,14 @@
 
           <div class="match-list" id="matchList"></div>
 
-          <button type="button" id="addMatchBtn" class="match-add-btn">+ Tambah Match</button>
+          <button type="button" id="addMatchBtn" class="match-add-btn">+</button>
 
           <div class="card" style="background: var(--surface-2); padding: 14px;">
-            <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Opsional)</div>
+            <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain</div>
             <div class="sym-grid-2">
               <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang)" />
               <input type="number" id="extraAmountInput" placeholder="Nominal (Rp)" min="0" step="1000" />
-              <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Biaya</button>
+              <button type="button" id="addExtraBtn" class="primary span-full">+</button>
             </div>
             <div class="extra-list" id="extraList"></div>
           </div>
@@ -1270,7 +1270,7 @@
               <option value="in">Pemasukan</option>
               <option value="out">Pengeluaran</option>
             </select>
-            <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Catat</button>
+            <button type="button" id="addManualLedgerBtn" class="primary span-full">+</button>
           </div>
 
           <div class="ledger-groups" id="ledgerList"></div>
@@ -1281,21 +1281,21 @@
           <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
           <div class="sym-grid-2">
             <div class="field">
-              <label for="pricePerCockInput">Harga Patungan / Kok (Rp)</label>
+              <label for="pricePerCockInput">Harga Patungan / Kok</label>
               <div class="rp-input-wrap">
                 <span class="rp-prefix">Rp</span>
                 <input type="text" inputmode="numeric" id="pricePerCockInput" autocomplete="off" />
               </div>
             </div>
             <div class="field">
-              <label for="boxPriceInput">Harga 1 Box Kok (Rp)</label>
+              <label for="boxPriceInput">Harga 1 Box Kok</label>
               <div class="rp-input-wrap">
                 <span class="rp-prefix">Rp</span>
                 <input type="text" inputmode="numeric" id="boxPriceInput" autocomplete="off" />
               </div>
             </div>
             <div class="field span-full">
-              <label for="officeFundAmountInput">Nominal Kas Kantor (Rp)</label>
+              <label for="officeFundAmountInput">Nominal Kas Kantor</label>
               <div class="rp-input-wrap">
                 <span class="rp-prefix">Rp</span>
                 <input type="text" inputmode="numeric" id="officeFundAmountInput" autocomplete="off" />
