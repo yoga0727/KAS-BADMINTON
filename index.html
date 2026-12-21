@@ -1194,7 +1194,7 @@
 
           <div class="sym-grid-2">
             <div class="field span-full">
-              <label for="sessionDate">Tanggal Main</label>
+              <label for="sessionDate">Tanggal Main (Otomatis =NOW(), pindah jam 03:00)</label>
               <div class="date-picker-box">
                 <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
                 <input type="date" id="sessionDate" class="date-native-overlay" />
@@ -1457,6 +1457,7 @@
     const TAB_ORDER = ["sesi", "hasil", "kas", "pengaturan"];
     const PLAYERS_PER_COCK = 4;
     const MANUAL_OPTION_VALUE = "__MANUAL__";
+    const SESSION_CUTOFF_HOUR = 3;
     const DEFAULT_PLAYERS = [
       "Agoy", "Aris", "Asep Dikdik", "Darwin", "Dea", "Decky",
       "Fajar lokal", "Fajar bm", "Fredi", "Hadirin", "Nabil",
@@ -1518,15 +1519,33 @@
       return Number.isInteger(n) ? String(n) : n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
     }
 
+    function toLocalISO(dateObj) {
+      const offset = dateObj.getTimezoneOffset() * 60000;
+      return new Date(dateObj.getTime() - offset).toISOString().slice(0, 10);
+    }
+
     function todayISO() {
-      const d = new Date();
-      const offset = d.getTimezoneOffset() * 60000;
-      return new Date(d - offset).toISOString().slice(0, 10);
+      return toLocalISO(new Date());
+    }
+
+    function sessionDateISO() {
+      const now = new Date();
+      if (now.getHours() < SESSION_CUTOFF_HOUR) {
+        now.setDate(now.getDate() - 1);
+      }
+      return toLocalISO(now);
+    }
+
+    function resolveSessionDate(sessionObj) {
+      const autoDate = sessionDateISO();
+      if (!sessionObj) return autoDate;
+      if (sessionObj.dateManual && sessionObj.date) return sessionObj.date;
+      return autoDate;
     }
 
     function formatFullIndonesianDate(dateStr) {
-      const parts = String(dateStr || todayISO()).split("-");
-      if (parts.length !== 3) return dateStr || todayISO();
+      const parts = String(dateStr || sessionDateISO()).split("-");
+      if (parts.length !== 3) return dateStr || sessionDateISO();
       const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       return dt.toLocaleDateString("id-ID", {
         weekday: "long",
@@ -1563,6 +1582,7 @@
     }
 
     function createInitialState() {
+      const nowDate = sessionDateISO();
       return {
         theme: "light",
         activeTab: "sesi",
@@ -1579,7 +1599,8 @@
           paid: false
         })),
         session: {
-          date: todayISO(),
+          date: nowDate,
+          dateManual: false,
           boxesBought: 1,
           includeOfficeFund: false,
           extras: [],
@@ -1601,17 +1622,20 @@
             cocks: Math.max(0, Number(m.cocks ?? 1))
           }))
         : base.session.matches;
+      const mergedSession = {
+        ...base.session,
+        ...(parsed.session || {}),
+        dateManual: Boolean(parsed.session?.dateManual),
+        extras: Array.isArray(parsed.session?.extras) ? parsed.session.extras : [],
+        matches,
+        paidNames: parsed.session?.paidNames && typeof parsed.session.paidNames === "object" ? parsed.session.paidNames : {}
+      };
+      mergedSession.date = resolveSessionDate(mergedSession);
       return {
         ...base,
         ...parsed,
         settings: { ...base.settings, ...(parsed.settings || {}) },
-        session: {
-          ...base.session,
-          ...(parsed.session || {}),
-          extras: Array.isArray(parsed.session?.extras) ? parsed.session.extras : [],
-          matches,
-          paidNames: parsed.session?.paidNames && typeof parsed.session.paidNames === "object" ? parsed.session.paidNames : {}
-        },
+        session: mergedSession,
         players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players : base.players,
         sessionsHistory: Array.isArray(parsed.sessionsHistory) ? parsed.sessionsHistory : [],
         ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
@@ -2062,7 +2086,8 @@
         list.innerHTML = `<div style="font-size: 0.82rem; color: var(--muted);">Belum ada sesi yang disimpan ke kas.</div>`;
         return;
       }
-      list.innerHTML = state.sessionsHistory.map((h) => {
+      const orderedHistory = [...state.sessionsHistory].reverse();
+      list.innerHTML = orderedHistory.map((h) => {
         const attendees = Array.isArray(h.attendees) ? h.attendees : [];
         const rawPoints = attendees.reduce((s, a) => s + Number(a.cocks || 0), 0);
         const actualCocks = h.totalCocks !== undefined ? Number(h.totalCocks) : calcActualCocks(rawPoints);
@@ -2119,14 +2144,12 @@
         grouped.get(key).push({ ...item, _idx: idx });
       });
 
+      // Hitung saldo berjalan secara kronologis (tanggal lama -> baru), lalu render tanggal terbaru di atas
       let running = 0;
-      let html = "";
-      grouped.forEach((items, dateKey) => {
+      const groupEntries = Array.from(grouped.entries()).map(([dateKey, items]) => {
         let dayIn = 0;
         let dayOut = 0;
-        const filteredRows = [];
-
-        items.forEach((item) => {
+        const rowsWithBalance = items.map((item) => {
           const amt = Number(item.amount || 0);
           if (item.type === "in") {
             running += amt;
@@ -2135,9 +2158,14 @@
             running -= amt;
             dayOut += amt;
           }
+          return { item, balanceAfter: running };
+        });
 
+        const filteredRows = [];
+        [...rowsWithBalance].reverse().forEach(({ item, balanceAfter }) => {
           if (!matchesKasFilter(item, filter)) return;
 
+          const amt = Number(item.amount || 0);
           const delBtnHtml = canDelete
             ? `<button type="button" class="danger icon-btn" data-del-ledger="${item._idx}" title="Hapus transaksi">✕</button>`
             : "";
@@ -2158,7 +2186,7 @@
                     <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
                     <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
                     <span class="dropdown-chevron" style="margin-left:8px;">▼ Siapa aja yang main (${item.attendees.length})</span>
-                    <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(running)}</div>
+                    <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(balanceAfter)}</div>
                   </div>
                   <div style="display: flex; align-items: center; gap: 10px;">
                     <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
@@ -2174,7 +2202,7 @@
                 <div>
                   <span class="badge ${item.type === "in" ? "badge-in" : "badge-out"}">${item.type === "in" ? "MASUK" : "KELUAR"}</span>
                   <strong style="margin-left: 6px;">${escapeHtml(item.desc)}</strong>
-                  <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(running)}</div>
+                  <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Saldo Berjalan: ${formatIDR(balanceAfter)}</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <strong>${item.type === "in" ? "+" : "-"}${formatIDR(amt)}</strong>
@@ -2185,6 +2213,11 @@
           }
         });
 
+        return { dateKey, dayIn, dayOut, filteredRows };
+      });
+
+      let html = "";
+      groupEntries.reverse().forEach(({ dateKey, dayIn, dayOut, filteredRows }) => {
         if (filteredRows.length) {
           html += `
             <div class="date-group">
@@ -2230,7 +2263,7 @@
     }
 
     function buildDailySummary(dateStr) {
-      const targetDate = dateStr || todayISO();
+      const targetDate = dateStr || sessionDateISO();
       let kasAwal = 0;
       let dayIn = 0;
       let dayOut = 0;
@@ -2486,7 +2519,8 @@
 
     function renderAll() {
       document.documentElement.setAttribute("data-theme", state.theme || "light");
-      const currentDate = state.session.date || todayISO();
+      const currentDate = resolveSessionDate(state.session);
+      state.session.date = currentDate;
       document.getElementById("sessionDate").value = currentDate;
       document.getElementById("sessionDateFullLabel").textContent = formatFullIndonesianDate(currentDate);
 
@@ -2538,7 +2572,7 @@
 
     const shareModal = document.getElementById("shareTodayModal");
     document.getElementById("openShareTodayBtn").addEventListener("click", () => {
-      renderShareModal(state.session.date || todayISO());
+      renderShareModal(resolveSessionDate(state.session));
       shareModal.classList.add("open");
     });
     document.getElementById("closeShareTodayBtn").addEventListener("click", () => shareModal.classList.remove("open"));
@@ -2546,7 +2580,7 @@
       if (e.target === shareModal) shareModal.classList.remove("open");
     });
     document.getElementById("shareDateInput").addEventListener("change", (e) => {
-      renderShareModal(e.target.value || todayISO());
+      renderShareModal(e.target.value || sessionDateISO());
     });
 
     document.getElementById("shareWaBtn").addEventListener("click", () => {
@@ -2759,7 +2793,8 @@
 
     document.getElementById("sessionDate").addEventListener("change", (e) => {
       if (!canEditMatchAndPrice()) return;
-      state.session.date = e.target.value || todayISO();
+      state.session.date = e.target.value || sessionDateISO();
+      state.session.dateManual = true;
       document.getElementById("manualLedgerDate").value = state.session.date;
       commit();
     });
@@ -2822,6 +2857,8 @@
 
     document.getElementById("resetSessionBtn").addEventListener("click", () => {
       if (!canExportImportAndDelete()) return showToast("Reset sesi hanya untuk Admin penuh");
+      state.session.date = sessionDateISO();
+      state.session.dateManual = false;
       state.session.boxesBought = 1;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
@@ -2833,7 +2870,7 @@
 
     document.getElementById("finishSessionBtn").addEventListener("click", () => {
       if (!canSaveShareAndManualKas()) return showToast("Login dulu untuk menyimpan");
-      const date = state.session.date || todayISO();
+      const date = resolveSessionDate(state.session);
       const attendees = computeSumifResults().map((p) => ({
         name: p.name, cocks: p.cocks, amount: p.amount, paid: Boolean(p.paid)
       }));
@@ -2853,6 +2890,8 @@
 
       state.sessionsHistory.push({ date, attendees, totalCocks, patungan, officeFund, totalOut });
 
+      state.session.date = sessionDateISO();
+      state.session.dateManual = false;
       state.session.boxesBought = 0;
       state.session.includeOfficeFund = false;
       state.session.extras = [];
@@ -2867,7 +2906,7 @@
 
     document.getElementById("addManualLedgerBtn").addEventListener("click", () => {
       if (!canSaveShareAndManualKas()) return showToast("Login dulu untuk mencatat kas");
-      const date = document.getElementById("manualLedgerDate").value || todayISO();
+      const date = document.getElementById("manualLedgerDate").value || sessionDateISO();
       const desc = document.getElementById("manualLedgerDesc").value.trim() || "Catatan Kas";
       const amount = Number(document.getElementById("manualLedgerAmount").value || 0);
       const type = document.getElementById("manualLedgerType").value;
@@ -2919,6 +2958,17 @@
       commit(true, false);
       menuDrawer.classList.remove("open");
       showToast("Semua data direset");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (state.session.dateManual) return;
+      const expected = sessionDateISO();
+      if (state.session.date !== expected) {
+        state.session.date = expected;
+        saveLocal();
+        renderAll();
+      }
     });
 
     renderAll();
