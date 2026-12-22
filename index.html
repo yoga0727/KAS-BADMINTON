@@ -17,8 +17,10 @@
       --accent-hover: #059669;
       --danger: #ef4444;
       --warn: #f59e0b;
-      --saldo-plus: #34d399;
-      --saldo-minus: #f87171;
+      --saldo-plus-bg: rgba(16, 185, 129, 0.14);
+      --saldo-plus-border: rgba(16, 185, 129, 0.35);
+      --saldo-minus-bg: rgba(239, 68, 68, 0.14);
+      --saldo-minus-border: rgba(239, 68, 68, 0.35);
       --radius: 14px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
@@ -35,8 +37,10 @@
       --accent-hover: #047857;
       --danger: #dc2626;
       --warn: #d97706;
-      --saldo-plus: #15803d;
-      --saldo-minus: #b91c1c;
+      --saldo-plus-bg: #dcfce7;
+      --saldo-plus-border: #86efac;
+      --saldo-minus-bg: #fee2e2;
+      --saldo-minus-border: #fca5a5;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
@@ -304,12 +308,24 @@
       margin-top: 6px;
     }
 
-    #statSaldo.saldo-plus {
-      color: var(--saldo-plus);
+    .stat-card.saldo-plus {
+      background: var(--saldo-plus-bg);
+      border-color: var(--saldo-plus-border);
     }
 
-    #statSaldo.saldo-minus {
-      color: var(--saldo-minus);
+    .stat-card.saldo-minus {
+      background: var(--saldo-minus-bg);
+      border-color: var(--saldo-minus-border);
+    }
+
+    .stat-card.saldo-plus #statSaldo,
+    .stat-card.saldo-minus #statSaldo {
+      color: #0f172a;
+    }
+
+    [data-theme="dark"] .stat-card.saldo-plus #statSaldo,
+    [data-theme="dark"] .stat-card.saldo-minus #statSaldo {
+      color: var(--text);
     }
 
     .card {
@@ -1991,9 +2007,10 @@
 
       const saldo = getSaldoKas();
       const saldoEl = document.getElementById("statSaldo");
+      const saldoCard = saldoEl.closest(".stat-card");
       saldoEl.textContent = formatIDR(saldo);
-      saldoEl.classList.toggle("saldo-minus", saldo < 0);
-      saldoEl.classList.toggle("saldo-plus", saldo >= 0);
+      saldoCard.classList.toggle("saldo-minus", saldo < 0);
+      saldoCard.classList.toggle("saldo-plus", saldo >= 0);
 
       document.getElementById("statKokSesi").textContent = formatCockCount(totalMatchCocks) + " Kok";
       document.getElementById("statPatunganSesi").textContent = formatIDR(totalPatungan);
