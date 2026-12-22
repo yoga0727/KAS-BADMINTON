@@ -17,6 +17,8 @@
       --accent-hover: #059669;
       --danger: #ef4444;
       --warn: #f59e0b;
+      --saldo-plus: #34d399;
+      --saldo-minus: #f87171;
       --radius: 14px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
@@ -33,6 +35,8 @@
       --accent-hover: #047857;
       --danger: #dc2626;
       --warn: #d97706;
+      --saldo-plus: #15803d;
+      --saldo-minus: #b91c1c;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
@@ -298,6 +302,14 @@
       font-size: 1.25rem;
       font-weight: 700;
       margin-top: 6px;
+    }
+
+    #statSaldo.saldo-plus {
+      color: var(--saldo-plus);
+    }
+
+    #statSaldo.saldo-minus {
+      color: var(--saldo-minus);
     }
 
     .card {
@@ -1977,7 +1989,12 @@
       const extrasCost = state.session.extras.reduce((s, e) => s + Number(e.amount || 0), 0);
       const totalKeluarSesi = boxCost + extrasCost;
 
-      document.getElementById("statSaldo").textContent = formatIDR(getSaldoKas());
+      const saldo = getSaldoKas();
+      const saldoEl = document.getElementById("statSaldo");
+      saldoEl.textContent = formatIDR(saldo);
+      saldoEl.classList.toggle("saldo-minus", saldo < 0);
+      saldoEl.classList.toggle("saldo-plus", saldo >= 0);
+
       document.getElementById("statKokSesi").textContent = formatCockCount(totalMatchCocks) + " Kok";
       document.getElementById("statPatunganSesi").textContent = formatIDR(totalPatungan);
       document.getElementById("statKeluarSesi").textContent = formatIDR(totalKeluarSesi);
@@ -2144,7 +2161,6 @@
         grouped.get(key).push({ ...item, _idx: idx });
       });
 
-      // Hitung saldo berjalan secara kronologis (tanggal lama -> baru), lalu render tanggal terbaru di atas
       let running = 0;
       const groupEntries = Array.from(grouped.entries()).map(([dateKey, items]) => {
         let dayIn = 0;
