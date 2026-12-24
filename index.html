@@ -2,14 +2,14 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kas Badminton!</title>
   <style>
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
-      --surface-2: #273549;
-      --surface-3: #334155;
+      --surface-2: #0f172a;
+      --surface-3: #273549;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
@@ -17,12 +17,8 @@
       --accent-hover: #059669;
       --danger: #ef4444;
       --warn: #f59e0b;
-      --saldo-plus-bg: rgba(16, 185, 129, 0.14);
-      --saldo-plus-border: rgba(16, 185, 129, 0.35);
-      --saldo-minus-bg: rgba(239, 68, 68, 0.14);
-      --saldo-minus-border: rgba(239, 68, 68, 0.35);
       --radius: 14px;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
     [data-theme="light"] {
@@ -37,191 +33,260 @@
       --accent-hover: #047857;
       --danger: #dc2626;
       --warn: #d97706;
-      --saldo-plus-bg: #dcfce7;
-      --saldo-plus-border: #86efac;
-      --saldo-minus-bg: #fee2e2;
-      --saldo-minus-border: #fca5a5;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
     }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 0 0 112px 0;
-      overflow-x: hidden;
-      overflow-anchor: none;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    /* MODAL LOGIN ADMIN */
-    .login-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-modal-backdrop.open {
-      display: flex;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .login-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .login-error {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: var(--danger);
-      font-size: 0.82rem;
-      padding: 8px 12px;
-      border-radius: 10px;
-      text-align: center;
+      padding-bottom: 84px;
     }
 
     header {
       position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 45;
+      z-index: 40;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
     }
 
     .header-inner {
       max-width: 980px;
       margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .app {
-      max-width: 980px;
-      margin: 16px auto 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      touch-action: pan-y;
-    }
-
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .sync-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #10b981;
-      flex-shrink: 0;
+      background: var(--accent);
       display: inline-block;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
     }
 
     .sync-dot.syncing {
-      background: #f59e0b;
+      background: var(--warn);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
     }
 
     .content-pad {
-      padding: 0 16px;
+      padding: 14px 12px 18px 12px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    button, input, select {
-      font-size: 0.9rem;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card.saldo-plus .stat-value {
+      color: var(--accent);
+    }
+
+    .stat-card.saldo-minus .stat-value {
+      color: var(--danger);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* TABS FULL WIDTH */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* INTERACTIVE SWIPE CAROUSEL */
+    .tabs-viewport {
+      width: 100%;
+      overflow-x: hidden;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .tabs-track {
+      display: flex;
+      width: 400%;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      align-items: flex-start;
+    }
+
+    .tabs-track.dragging {
+      transition: none !important;
+    }
+
+    .tab-pane {
+      width: 25%;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .sym-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .span-full {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 10px 12px;
+      font-size: 0.92rem;
       outline: none;
-      transition: all 0.15s ease;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
     }
 
-    input[type="date"] {
-      display: block;
-      height: 42px;
-      min-height: 42px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-align: center;
-    }
-
-    button:hover:not(:disabled) {
+    input:focus, select:focus {
       border-color: var(--accent);
     }
 
-    button:disabled, input:disabled, select:disabled {
-      opacity: 0.5;
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     button.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
+      color: #fff;
     }
 
     button.primary:hover:not(:disabled) {
@@ -230,230 +295,31 @@
 
     button.danger {
       background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
+      border-color: var(--danger);
       color: var(--danger);
     }
 
-    button.icon-btn {
+    .icon-btn {
       width: 36px;
       height: 36px;
       padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 1.05rem;
+      border-radius: 10px;
       flex-shrink: 0;
     }
 
-    button.mini-del-btn {
+    .mini-del-btn {
       width: 24px;
       height: 24px;
       padding: 0;
-      font-size: 0.72rem;
-      border-radius: 7px;
-      flex-shrink: 0;
-    }
-
-    /* 4 TAB SEMUA TAMPIL DI 1 LAYAR & SERAGAM */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      width: 100%;
-    }
-
-    .tab-btn {
-      padding: 10px 4px;
-      font-size: clamp(0.68rem, 2.7vw, 0.86rem);
-      line-height: 1.2;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: var(--shadow);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      min-width: 0;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .stat-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-top: 6px;
-    }
-
-    .stat-card.saldo-plus {
-      background: var(--saldo-plus-bg);
-      border-color: var(--saldo-plus-border);
-    }
-
-    .stat-card.saldo-minus {
-      background: var(--saldo-minus-bg);
-      border-color: var(--saldo-minus-border);
-    }
-
-    .stat-card.saldo-plus #statSaldo,
-    .stat-card.saldo-minus #statSaldo {
-      color: #0f172a;
-    }
-
-    [data-theme="dark"] .stat-card.saldo-plus #statSaldo,
-    [data-theme="dark"] .stat-card.saldo-minus #statSaldo {
-      color: var(--text);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .sym-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      width: 100%;
-      align-items: end;
-    }
-
-    .sym-grid-2 > * {
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .sym-grid-2 .span-full {
-      grid-column: 1 / -1;
-    }
-
-    .quick-add-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      width: 100%;
-    }
-
-    .quick-add-grid button {
-      width: auto;
-      white-space: nowrap;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 6px;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .field > label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.25;
-      min-height: 2.5em;
-      display: flex;
-      align-items: flex-end;
-    }
-
-    .field.span-full > label {
-      min-height: auto;
-    }
-
-    .field > input,
-    .field > select {
-      height: 42px;
-      flex-shrink: 0;
-    }
-
-    .rp-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      width: 100%;
-      min-width: 0;
-      flex-shrink: 0;
-    }
-
-    .rp-input-wrap:focus-within {
-      border-color: var(--accent);
-    }
-
-    .rp-prefix {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--muted);
-      user-select: none;
-      flex-shrink: 0;
-    }
-
-    .rp-input-wrap input {
-      border: none;
-      background: transparent;
-      padding: 0;
-      height: 100%;
-      width: 100%;
-      min-width: 0;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .rp-input-wrap input:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+      justify-content: center;
     }
 
     .date-picker-box {
@@ -461,126 +327,127 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      padding: 10px 12px;
       border-radius: 10px;
-      height: 44px;
-      padding: 0 12px;
-      overflow: hidden;
-      min-width: 0;
-    }
-
-    .date-picker-box:hover {
-      border-color: var(--accent);
-    }
-
-    .date-display-center {
-      width: 100%;
-      text-align: center;
-      font-weight: 600;
-      font-size: 0.94rem;
-      color: var(--text);
-      pointer-events: none;
-      z-index: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
     .date-native-overlay {
       position: absolute;
       inset: 0;
+      opacity: 0;
       width: 100%;
       height: 100%;
-      opacity: 0;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      background: transparent;
-      border: none;
       cursor: pointer;
-      z-index: 2;
-      appearance: none;
-      -webkit-appearance: none;
-    }
-
-    .date-native-overlay::-webkit-datetime-edit,
-    .date-native-overlay::-webkit-datetime-edit-fields-wrapper,
-    .date-native-overlay::-webkit-datetime-edit-text,
-    .date-native-overlay::-webkit-datetime-edit-month-field,
-    .date-native-overlay::-webkit-datetime-edit-day-field,
-    .date-native-overlay::-webkit-datetime-edit-year-field {
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .date-native-overlay::-webkit-calendar-picker-indicator {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .date-native-overlay:disabled {
-      cursor: not-allowed;
     }
 
     .box-stepper-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      padding: 5px 8px;
       border-radius: 10px;
-      padding: 4px 8px;
-      height: 42px;
-      width: 100%;
-      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
     }
 
-    /* CHECKBOX SIMETRIS TENGAH (ATAS-BAWAH & KIRI-KANAN) */
     .checkbox-row {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 10px;
-      padding: 0 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
       border-radius: 10px;
-      cursor: pointer;
-      user-select: none;
-      height: 42px;
-      min-height: 42px !important;
-      width: 100%;
-      min-width: 0;
-      font-size: 0.88rem !important;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.88rem;
       font-weight: 600;
-      color: var(--text) !important;
-      overflow: hidden;
+      cursor: pointer;
     }
 
     .checkbox-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      padding: 0;
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .checkbox-row span {
-      white-space: nowrap;
+    .rp-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
       overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1;
     }
 
-    /* GAYA TAB MATCH */
+    .rp-prefix {
+      padding: 10px 10px 10px 12px;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .rp-input-wrap input {
+      border: none;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .quick-add-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+
+    /* LOGIN MODAL */
+    .login-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .login-modal-backdrop.open {
+      display: flex;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .login-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .login-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* MATCH CARDS */
     .match-list {
       display: flex;
       flex-direction: column;
@@ -588,46 +455,42 @@
     }
 
     .match-card {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      background: var(--surface-2);
-      padding: 10px 12px 12px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
 
     .match-card-header {
+      background: var(--surface-3);
+      padding: 8px 12px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 120px;
+      grid-template-columns: minmax(0, 1fr) 114px;
+      align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+      font-weight: 800;
       letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: var(--muted);
     }
 
     .match-header-left {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: var(--text);
+      gap: 8px;
     }
 
     .match-header-right {
-      display: flex;
-      align-items: center;
-      justify-content: center;
       text-align: center;
+      color: var(--muted);
     }
 
     .match-card-body {
+      padding: 10px 12px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 120px;
-      gap: 10px;
+      grid-template-columns: minmax(0, 1fr) 114px;
       align-items: center;
+      gap: 10px;
     }
 
     .match-players-grid {
@@ -1267,165 +1130,180 @@
           <button type="button" class="tab-btn" data-tab="pengaturan">Harga</button>
         </nav>
 
-        <!-- TAB 1: MATCH -->
-        <main id="tab-sesi" class="card">
-          <div class="card-header">
-            <div class="card-title">Sesi Main</div>
-            <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
-          </div>
+        <!-- VIEWPORT CAROUSEL 4 TAB -->
+        <div class="tabs-viewport" id="tabsViewport">
+          <div class="tabs-track" id="tabsTrack">
 
-          <div class="sym-grid-2">
-            <div class="field span-full">
-              <label for="sessionDate">Tanggal Main</label>
-              <div class="date-picker-box">
-                <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
-                <input type="date" id="sessionDate" class="date-native-overlay" />
-              </div>
+            <!-- TAB 1: MATCH -->
+            <div class="tab-pane">
+              <main id="tab-sesi" class="card">
+                <div class="card-header">
+                  <div class="card-title">Sesi Main</div>
+                  <div id="sessionSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
+                </div>
+
+                <div class="sym-grid-2">
+                  <div class="field span-full">
+                    <label for="sessionDate">Tanggal Main</label>
+                    <div class="date-picker-box">
+                      <span id="sessionDateFullLabel" class="date-display-center">Jumat, 11 Desember 2026</span>
+                      <input type="date" id="sessionDate" class="date-native-overlay" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Beli Box Kok</label>
+                    <div class="box-stepper-box">
+                      <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
+                      <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
+                      <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Jatah Kantor</label>
+                    <label class="checkbox-row" for="officeFundCheckbox">
+                      <input type="checkbox" id="officeFundCheckbox" />
+                      <span id="officeFundLabel">Kas Kantor</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="match-list" id="matchList"></div>
+
+                <button type="button" id="addMatchBtn" class="match-add-btn">+ Tambah Match</button>
+
+                <div class="card" style="background: var(--surface-2); padding: 14px;">
+                  <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Masuk / Keluar)</div>
+                  <div class="sym-grid-2">
+                    <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang / Denda)" />
+                    <select id="extraTypeSelect">
+                      <option value="out">Pengeluaran</option>
+                      <option value="in">Pemasukan</option>
+                    </select>
+                    <input type="number" id="extraAmountInput" class="span-full" placeholder="Nominal (Rp)" min="0" step="1000" />
+                    <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Catatan</button>
+                  </div>
+                  <div class="extra-list" id="extraList"></div>
+                </div>
+              </main>
             </div>
-            <div class="field">
-              <label>Beli Box Kok</label>
-              <div class="box-stepper-box">
-                <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="-1" title="Kurangi box">−</button>
-                <span id="boxCountDisplay" style="font-weight:700;">1 Box</span>
-                <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:1rem;" data-box-delta="1" title="Tambah box">+</button>
-              </div>
+
+            <!-- TAB 2: HASIL (SUMIF) -->
+            <div class="tab-pane">
+              <section id="tab-hasil" class="card">
+                <div class="card-header">
+                  <div class="card-title">Hasil Rekap</div>
+                  <div id="hasilSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
+                </div>
+
+                <div class="sym-grid-2" id="hasilPaySummary">
+                  <div class="rekap-box">
+                    <span>Sudah Lunas</span>
+                    <strong id="hasilPaidTotal" style="color:var(--accent);">Rp0</strong>
+                  </div>
+                  <div class="rekap-box">
+                    <span>Belum Bayar</span>
+                    <strong id="hasilUnpaidTotal" style="color:var(--danger);">Rp0</strong>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;">
+                  <button type="button" id="hasilFilterAllBtn" class="primary">Semua</button>
+                  <button type="button" id="hasilFilterUnpaidBtn">Belum Lunas</button>
+                </div>
+
+                <div class="sumif-list" id="sumifList"></div>
+
+                <div class="card" style="background: var(--surface-2); padding: 14px;">
+                  <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Masuk / Keluar)</div>
+                  <div class="sym-grid-2">
+                    <input type="text" id="hasilExtraDescInput" placeholder="Keterangan (mis. Sewa lapang / Denda)" />
+                    <select id="hasilExtraTypeSelect">
+                      <option value="out">Pengeluaran</option>
+                      <option value="in">Pemasukan</option>
+                    </select>
+                    <input type="number" id="hasilExtraAmountInput" class="span-full" placeholder="Nominal (Rp)" min="0" step="1000" />
+                    <button type="button" id="hasilAddExtraBtn" class="primary span-full">+ Tambah Catatan</button>
+                  </div>
+                  <div class="extra-list" id="hasilExtraList"></div>
+                </div>
+              </section>
             </div>
-            <div class="field">
-              <label>Jatah Kantor</label>
-              <label class="checkbox-row" for="officeFundCheckbox">
-                <input type="checkbox" id="officeFundCheckbox" />
-                <span id="officeFundLabel">Kas Kantor</span>
-              </label>
+
+            <!-- TAB 3: KAS BADMINTON -->
+            <div class="tab-pane">
+              <section id="tab-kas" class="card">
+                <div class="card-header">
+                  <div class="card-title">Buku Kas Badminton</div>
+                </div>
+
+                <button type="button" id="openShareTodayBtn" class="primary">Rekap Kas</button>
+
+                <div class="field span-full">
+                  <label for="kasFilterSelect">Filter Kategori Kas</label>
+                  <select id="kasFilterSelect">
+                    <option value="all">Semua Transaksi</option>
+                    <option value="in">Pemasukan</option>
+                    <option value="out">Pengeluaran</option>
+                    <option value="patungan">Patungan Main</option>
+                    <option value="belum">Ada yang Belum Bayar</option>
+                    <option value="lunas">Sudah Lunas Semua</option>
+                  </select>
+                </div>
+
+                <div class="sym-grid-2" id="manualLedgerForm">
+                  <input type="date" id="manualLedgerDate" />
+                  <input type="text" id="manualLedgerDesc" placeholder="Catatan manual (mis. Sedekah, Mineral, Baju)..." />
+                  <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
+                  <select id="manualLedgerType">
+                    <option value="in">Pemasukan</option>
+                    <option value="out">Pengeluaran</option>
+                  </select>
+                  <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Tambah Catatan</button>
+                </div>
+
+                <div class="ledger-groups" id="ledgerList"></div>
+              </section>
             </div>
-          </div>
 
-          <div class="match-list" id="matchList"></div>
+            <!-- TAB 4: PENGATURAN HARGA & PEMAIN -->
+            <div class="tab-pane">
+              <section id="tab-pengaturan" class="card">
+                <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
+                <div class="sym-grid-2">
+                  <div class="field">
+                    <label for="pricePerCockInput">Harga Patungan / Kok</label>
+                    <div class="rp-input-wrap">
+                      <span class="rp-prefix">Rp</span>
+                      <input type="text" inputmode="numeric" id="pricePerCockInput" autocomplete="off" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="boxPriceInput">Harga 1 Box Kok</label>
+                    <div class="rp-input-wrap">
+                      <span class="rp-prefix">Rp</span>
+                      <input type="text" inputmode="numeric" id="boxPriceInput" autocomplete="off" />
+                    </div>
+                  </div>
+                  <div class="field span-full">
+                    <label for="officeFundAmountInput">Nominal Kas Kantor</label>
+                    <div class="rp-input-wrap">
+                      <span class="rp-prefix">Rp</span>
+                      <input type="text" inputmode="numeric" id="officeFundAmountInput" autocomplete="off" />
+                    </div>
+                  </div>
+                </div>
 
-          <button type="button" id="addMatchBtn" class="match-add-btn">+ Tambah Match</button>
+                <div class="quick-add-grid">
+                  <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
+                  <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
+                </div>
 
-          <div class="card" style="background: var(--surface-2); padding: 14px;">
-            <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Masuk / Keluar)</div>
-            <div class="sym-grid-2">
-              <input type="text" id="extraDescInput" placeholder="Keterangan (mis. Sewa lapang / Denda)" />
-              <select id="extraTypeSelect">
-                <option value="out">Pengeluaran</option>
-                <option value="in">Pemasukan</option>
-              </select>
-              <input type="number" id="extraAmountInput" class="span-full" placeholder="Nominal (Rp)" min="0" step="1000" />
-              <button type="button" id="addExtraBtn" class="primary span-full">+ Tambah Catatan</button>
+                <div id="managePlayersList" class="extra-list"></div>
+              </section>
             </div>
-            <div class="extra-list" id="extraList"></div>
+
           </div>
-        </main>
-
-        <!-- TAB 2: HASIL (SUMIF) -->
-        <section id="tab-hasil" class="card hidden">
-          <div class="card-header">
-            <div class="card-title">Hasil Rekap</div>
-            <div id="hasilSummaryNote" style="font-size: 0.85rem; color: var(--muted);"></div>
-          </div>
-
-          <div class="sym-grid-2" id="hasilPaySummary">
-            <div class="rekap-box">
-              <span>Sudah Lunas</span>
-              <strong id="hasilPaidTotal" style="color:var(--accent);">Rp0</strong>
-            </div>
-            <div class="rekap-box">
-              <span>Belum Bayar</span>
-              <strong id="hasilUnpaidTotal" style="color:var(--danger);">Rp0</strong>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:8px;">
-            <button type="button" id="hasilFilterAllBtn" class="primary">Semua</button>
-            <button type="button" id="hasilFilterUnpaidBtn">Belum Lunas</button>
-          </div>
-
-          <div class="sumif-list" id="sumifList"></div>
-
-          <div class="card" style="background: var(--surface-2); padding: 14px;">
-            <div class="card-title" style="font-size: 0.95rem;">Biaya Lain-Lain (Masuk / Keluar)</div>
-            <div class="sym-grid-2">
-              <input type="text" id="hasilExtraDescInput" placeholder="Keterangan (mis. Sewa lapang / Denda)" />
-              <select id="hasilExtraTypeSelect">
-                <option value="out">Pengeluaran</option>
-                <option value="in">Pemasukan</option>
-              </select>
-              <input type="number" id="hasilExtraAmountInput" class="span-full" placeholder="Nominal (Rp)" min="0" step="1000" />
-              <button type="button" id="hasilAddExtraBtn" class="primary span-full">+ Tambah Catatan</button>
-            </div>
-            <div class="extra-list" id="hasilExtraList"></div>
-          </div>
-        </section>
-
-        <!-- TAB 3: KAS BADMINTON -->
-        <section id="tab-kas" class="card hidden">
-          <div class="card-header">
-            <div class="card-title">Buku Kas Badminton</div>
-          </div>
-
-          <button type="button" id="openShareTodayBtn" class="primary">Rekap Kas</button>
-
-          <div class="field span-full">
-            <label for="kasFilterSelect">Filter Kategori Kas</label>
-            <select id="kasFilterSelect">
-              <option value="all">Semua Transaksi</option>
-              <option value="in">Pemasukan</option>
-              <option value="out">Pengeluaran</option>
-              <option value="patungan">Patungan Main</option>
-              <option value="belum">Ada yang Belum Bayar</option>
-              <option value="lunas">Sudah Lunas Semua</option>
-            </select>
-          </div>
-
-          <div class="sym-grid-2" id="manualLedgerForm">
-            <input type="date" id="manualLedgerDate" />
-            <input type="text" id="manualLedgerDesc" placeholder="Catatan manual (mis. Sedekah, Mineral, Baju)..." />
-            <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
-            <select id="manualLedgerType">
-              <option value="in">Pemasukan</option>
-              <option value="out">Pengeluaran</option>
-            </select>
-            <button type="button" id="addManualLedgerBtn" class="primary span-full">+ Tambah Catatan</button>
-          </div>
-
-          <div class="ledger-groups" id="ledgerList"></div>
-        </section>
-
-        <!-- TAB 4: PENGATURAN HARGA & PEMAIN -->
-        <section id="tab-pengaturan" class="card hidden">
-          <div class="card-title">Pengaturan Harga & Daftar Pemain</div>
-          <div class="sym-grid-2">
-            <div class="field">
-              <label for="pricePerCockInput">Harga Patungan / Kok</label>
-              <div class="rp-input-wrap">
-                <span class="rp-prefix">Rp</span>
-                <input type="text" inputmode="numeric" id="pricePerCockInput" autocomplete="off" />
-              </div>
-            </div>
-            <div class="field">
-              <label for="boxPriceInput">Harga 1 Box Kok</label>
-              <div class="rp-input-wrap">
-                <span class="rp-prefix">Rp</span>
-                <input type="text" inputmode="numeric" id="boxPriceInput" autocomplete="off" />
-              </div>
-            </div>
-            <div class="field span-full">
-              <label for="officeFundAmountInput">Nominal Kas Kantor</label>
-              <div class="rp-input-wrap">
-                <span class="rp-prefix">Rp</span>
-                <input type="text" inputmode="numeric" id="officeFundAmountInput" autocomplete="off" />
-              </div>
-            </div>
-          </div>
-
-          <div class="quick-add-grid">
-            <input type="text" id="newPlayerNameInput" placeholder="Nama pemain baru..." />
-            <button type="button" id="addPlayerSettingBtn" class="primary">Tambah</button>
-          </div>
-
-          <div id="managePlayersList" class="extra-list"></div>
-        </section>
+        </div>
       </div>
     </div>
 
@@ -1602,6 +1480,20 @@
     let lastTapPlayerName = "";
     let lastTapPlayerTime = 0;
     let currentAdjustPlayerName = "";
+
+    const tabsViewport = document.getElementById("tabsViewport");
+    const tabsTrack = document.getElementById("tabsTrack");
+
+    function updateViewportHeight() {
+      if (!tabsViewport || !tabsTrack) return;
+      const idx = Math.max(0, TAB_ORDER.indexOf(state.activeTab || "sesi"));
+      const pane = tabsTrack.children[idx];
+      if (!pane) return;
+      const targetHeight = pane.scrollHeight;
+      if (targetHeight > 0) {
+        tabsViewport.style.height = targetHeight + "px";
+      }
+    }
 
     function captureScrollY() {
       return window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -2054,13 +1946,16 @@
 
     function applyTabUI() {
       const current = state.activeTab || "sesi";
+      const idx = Math.max(0, TAB_ORDER.indexOf(current));
       document.querySelectorAll(".tab-btn").forEach((b) => {
         const isActive = b.dataset.tab === current;
         b.classList.toggle("active", isActive);
       });
-      TAB_ORDER.forEach((t) => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== current);
-      });
+      if (tabsTrack) {
+        tabsTrack.classList.remove("dragging");
+        tabsTrack.style.transform = `translate3d(${-idx * 25}%, 0, 0)`;
+      }
+      requestAnimationFrame(updateViewportHeight);
     }
 
     function getSaldoKas() {
@@ -2083,16 +1978,22 @@
 
       matches.forEach((m) => {
         const cocks = Number(m.cocks || 0);
-        if (cocks <= 0) return;
         const players = Array.isArray(m.players) ? m.players : [];
+        const uniqueInMatch = new Set();
+
         players.forEach((rawName) => {
           const name = String(rawName || "").trim();
           if (!name) return;
           const key = name.toLowerCase();
           if (!map.has(key)) {
-            map.set(key, { name, cocks: 0, paid: Boolean(paidMap[key]) });
+            map.set(key, { name, cocks: 0, matches: 0, paid: Boolean(paidMap[key]) });
           }
-          map.get(key).cocks += cocks;
+          const entry = map.get(key);
+          if (cocks > 0) entry.cocks += cocks;
+          if (!uniqueInMatch.has(key)) {
+            entry.matches += 1;
+            uniqueInMatch.add(key);
+          }
         });
       });
 
@@ -2100,6 +2001,7 @@
         name: item.name,
         key: item.name.toLowerCase(),
         cocks: item.cocks,
+        matches: item.matches,
         amount: item.cocks * pricePerCock,
         paid: Boolean(paidMap[item.name.toLowerCase()])
       }));
@@ -2154,7 +2056,9 @@
     function renderStats() {
       const sumif = computeSumifResults();
       const rawPoints = sumif.reduce((s, p) => s + Number(p.cocks || 0), 0);
-      const totalMatchCocks = (state.session.matches || []).reduce((s, m) => s + Number(m.cocks || 0), 0);
+      const matchesList = Array.isArray(state.session.matches) ? state.session.matches : [];
+      const totalMatches = matchesList.filter((m) => (m.players || []).some((n) => String(n || "").trim())).length || matchesList.length;
+      const totalMatchCocks = matchesList.reduce((s, m) => s + Number(m.cocks || 0), 0);
       const totalPatungan = sumif.reduce((s, p) => s + Number(p.amount || 0), 0);
       const boxCost = Number(state.session.boxesBought || 0) * Number(state.settings.boxPrice || 0);
       const extrasOut = state.session.extras
@@ -2183,7 +2087,7 @@
       document.getElementById("sessionSummaryNote").textContent =
         `Masuk: ${formatIDR(totalPatungan + officeIn + extrasIn)} • Keluar: ${formatIDR(totalKeluarSesi)}`;
       document.getElementById("hasilSummaryNote").textContent =
-        `${sumif.length} pemain • ${formatCockCount(rawPoints)} poin kok`;
+        `${sumif.length} pemain • ${totalMatches} match • ${formatCockCount(rawPoints)} poin kok`;
     }
 
     function renderMatches() {
@@ -2281,7 +2185,7 @@
           <div class="${rowClasses.join(" ")}" data-sumif-key="${escapeHtml(p.key)}" data-sumif-name="${escapeHtml(p.name)}" title="Klik 2x untuk ubah status lunas">
             <div class="player-meta">
               <div class="player-name">${escapeHtml(p.name)}</div>
-              <div class="player-sub">${p.cocks} kok</div>
+              <div class="player-sub">${p.matches} match • ${p.cocks} kok</div>
             </div>
             <div class="sumif-amount">${formatIDR(p.amount)}</div>
             <button type="button" class="adj-btn" data-adjust-name="${escapeHtml(p.name)}" title="Catat kurang/lebih bayar">±</button>
@@ -2764,6 +2668,7 @@
       renderLedger();
       renderManagePlayers();
       applyRolePermissions();
+      requestAnimationFrame(updateViewportHeight);
     }
 
     function addPlayerByName(rawName) {
@@ -2836,6 +2741,7 @@
       state.kasFilter = e.target.value || "all";
       saveLocal();
       renderLedger();
+      updateViewportHeight();
       restoreScrollY(savedY);
     });
 
@@ -2843,12 +2749,14 @@
       state.hasilFilter = "all";
       saveLocal();
       renderSumifResults();
+      updateViewportHeight();
     });
 
     document.getElementById("hasilFilterUnpaidBtn").addEventListener("click", () => {
       state.hasilFilter = "unpaid";
       saveLocal();
       renderSumifResults();
+      updateViewportHeight();
     });
 
     document.getElementById("addMatchBtn").addEventListener("click", () => {
@@ -2982,6 +2890,10 @@
       commit();
     });
 
+    document.getElementById("ledgerList").addEventListener("toggle", () => {
+      requestAnimationFrame(updateViewportHeight);
+    }, true);
+
     document.getElementById("managePlayersList").addEventListener("click", (e) => {
       if (!canExportImportAndDelete()) return showToast("Hapus nama hanya untuk Admin penuh");
       const delBtn = e.target.closest("[data-del-player]");
@@ -2992,10 +2904,14 @@
       showToast("Nama dihapus");
     });
 
-    /* SWIPE KIRI/KANAN DI SELURUH LAYAR */
+    /* INTERACTIVE SWIPE CAROUSEL (NGIKUTIN JARI REAL-TIME) */
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchStartTime = 0;
     let swipeValid = false;
+    let isHorizontalDragging = false;
+    let dragStartIdx = 0;
+    let dragWidth = 1;
 
     document.addEventListener("touchstart", (e) => {
       if (!e.touches || !e.touches.length) {
@@ -3013,21 +2929,66 @@
         return;
       }
       swipeValid = true;
+      isHorizontalDragging = false;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+      dragStartIdx = Math.max(0, TAB_ORDER.indexOf(state.activeTab || "sesi"));
+      dragWidth = tabsViewport ? tabsViewport.offsetWidth || window.innerWidth : window.innerWidth;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!swipeValid || !e.touches || !e.touches.length || !tabsTrack) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+
+      if (!isHorizontalDragging) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          swipeValid = false;
+          return;
+        }
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          isHorizontalDragging = true;
+          tabsTrack.classList.add("dragging");
+        } else {
+          return;
+        }
+      }
+
+      let effectiveDx = dx;
+      if ((dragStartIdx === 0 && dx > 0) || (dragStartIdx === TAB_ORDER.length - 1 && dx < 0)) {
+        effectiveDx = dx * 0.25;
+      }
+
+      const deltaPercent = (effectiveDx / dragWidth) * 25;
+      const basePercent = -dragStartIdx * 25;
+      tabsTrack.style.transform = `translate3d(${basePercent + deltaPercent}%, 0, 0)`;
     }, { passive: true });
 
     document.addEventListener("touchend", (e) => {
       if (!swipeValid || !e.changedTouches || !e.changedTouches.length) return;
       swipeValid = false;
+      if (!isHorizontalDragging) return;
+      isHorizontalDragging = false;
+
       const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        const idx = TAB_ORDER.indexOf(state.activeTab || "sesi");
-        if (dx < 0 && idx < TAB_ORDER.length - 1) setActiveTab(TAB_ORDER[idx + 1]);
-        else if (dx > 0 && idx > 0) setActiveTab(TAB_ORDER[idx - 1]);
+      const elapsed = Math.max(1, Date.now() - touchStartTime);
+      const velocity = Math.abs(dx) / elapsed;
+      const threshold = Math.min(85, dragWidth * 0.22);
+
+      let targetIdx = dragStartIdx;
+      if ((dx < -threshold || (dx < -35 && velocity > 0.35)) && dragStartIdx < TAB_ORDER.length - 1) {
+        targetIdx = dragStartIdx + 1;
+      } else if ((dx > threshold || (dx > 35 && velocity > 0.35)) && dragStartIdx > 0) {
+        targetIdx = dragStartIdx - 1;
       }
+
+      setActiveTab(TAB_ORDER[targetIdx]);
     }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      requestAnimationFrame(updateViewportHeight);
+    });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
