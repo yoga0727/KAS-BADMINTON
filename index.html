@@ -156,6 +156,7 @@
       border-radius: 12px;
       padding: 4px;
       gap: 4px;
+      touch-action: pan-y;
     }
 
     .tab-btn {
@@ -167,6 +168,15 @@
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      white-space: nowrap;
+      line-height: 1.15;
+      -webkit-appearance: none;
+      appearance: none;
       transition: background 0.18s ease, color 0.18s ease;
     }
 
@@ -178,9 +188,10 @@
     /* INTERACTIVE SWIPE CAROUSEL */
     .tabs-viewport {
       width: 100%;
-      overflow-x: hidden;
+      overflow: hidden;
       position: relative;
       touch-action: pan-y;
+      transition: height 0.2s ease;
     }
 
     .tabs-track {
@@ -197,9 +208,11 @@
     }
 
     .tab-pane {
+      flex: 0 0 25%;
       width: 25%;
-      flex-shrink: 0;
+      max-width: 25%;
       min-width: 0;
+      height: fit-content;
     }
 
     .card {
@@ -506,6 +519,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 9px;
+      touch-action: pan-y;
     }
 
     .match-player-select:focus {
@@ -1489,7 +1503,8 @@
       const idx = Math.max(0, TAB_ORDER.indexOf(state.activeTab || "sesi"));
       const pane = tabsTrack.children[idx];
       if (!pane) return;
-      const targetHeight = pane.scrollHeight;
+      const card = pane.firstElementChild;
+      const targetHeight = card ? card.offsetHeight : pane.offsetHeight;
       if (targetHeight > 0) {
         tabsViewport.style.height = targetHeight + "px";
       }
@@ -1955,7 +1970,10 @@
         tabsTrack.classList.remove("dragging");
         tabsTrack.style.transform = `translate3d(${-idx * 25}%, 0, 0)`;
       }
-      requestAnimationFrame(updateViewportHeight);
+      requestAnimationFrame(() => {
+        updateViewportHeight();
+        setTimeout(updateViewportHeight, 120);
+      });
     }
 
     function getSaldoKas() {
@@ -2912,6 +2930,15 @@
     let isHorizontalDragging = false;
     let dragStartIdx = 0;
     let dragWidth = 1;
+    let suppressNextClick = false;
+    let swipeStartTarget = null;
+
+    document.addEventListener("click", (e) => {
+      if (!suppressNextClick) return;
+      suppressNextClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
 
     document.addEventListener("touchstart", (e) => {
       if (!e.touches || !e.touches.length) {
@@ -2923,13 +2950,14 @@
         shareModal.classList.contains("open") ||
         loginModal.classList.contains("open") ||
         adjustPayModal.classList.contains("open") ||
-        e.target.closest("input, select, textarea")
+        e.target.closest("textarea")
       ) {
         swipeValid = false;
         return;
       }
       swipeValid = true;
       isHorizontalDragging = false;
+      swipeStartTarget = e.target;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
@@ -2947,8 +2975,12 @@
           swipeValid = false;
           return;
         }
-        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
           isHorizontalDragging = true;
+          suppressNextClick = true;
+          if (swipeStartTarget && swipeStartTarget.tagName === "SELECT") {
+            swipeStartTarget.blur();
+          }
           tabsTrack.classList.add("dragging");
         } else {
           return;
@@ -2983,6 +3015,7 @@
         targetIdx = dragStartIdx - 1;
       }
 
+      setTimeout(() => { suppressNextClick = false; }, 120);
       setActiveTab(TAB_ORDER[targetIdx]);
     }, { passive: true });
 
