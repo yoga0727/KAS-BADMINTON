@@ -1032,6 +1032,14 @@
         font-size: 0.82rem;
       }
     }
+    @media (max-width: 480px) {
+      #manualLedgerForm {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #manualLedgerForm > * {
+        min-width: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1265,8 +1273,8 @@
                 </div>
 
                 <div class="sym-grid-2" id="manualLedgerForm">
-                  <input type="date" id="manualLedgerDate" />
-                  <input type="text" id="manualLedgerDesc" placeholder="Catatan manual (mis. Sedekah, Mineral, Baju)..." />
+                  <input type="date" id="manualLedgerDate" class="span-full" />
+                  <input type="text" id="manualLedgerDesc" class="span-full" placeholder="Catatan manual (mis. Sedekah, Mineral, Baju)..." />
                   <input type="number" id="manualLedgerAmount" placeholder="Nominal Rp" min="0" step="1000" />
                   <select id="manualLedgerType">
                     <option value="in">Pemasukan</option>
